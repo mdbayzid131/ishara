@@ -11,7 +11,7 @@ const updateSettingsSchema = z.object({
   insideDhakaFee: z.number().min(0).default(70),
   outsideDhakaFee: z.number().min(0).default(130),
   freeShippingThreshold: z.number().min(0).default(3000),
-  metaPixelId: z.string().optional().default(''),
+  metaPixelId: z.string().regex(/^(?:\d{5,25})?$/, 'Use a numeric Meta Pixel ID or leave it empty.').optional().default(''),
 });
 
 const DEFAULT_SETTINGS = {

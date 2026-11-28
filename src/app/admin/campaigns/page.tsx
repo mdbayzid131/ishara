@@ -119,10 +119,10 @@ export default function AdminCampaignsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#201a1c]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">
             Marketing & Discount Campaigns
           </h1>
-          <p className="text-xs sm:text-sm text-[#6b5e62] mt-0.5">
+          <p className="text-xs sm:text-sm text-muted mt-0.5">
             Manage promotional coupon codes, storewide announcements, and UTM ad campaign
             tracking.
           </p>
@@ -130,7 +130,7 @@ export default function AdminCampaignsPage() {
 
         <button
           onClick={() => setIsModalOpen(true)}
-          className="px-4 py-2.5 bg-[#b45f77] hover:bg-[#9e4a62] text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer"
+          className="px-4 py-2.5 bg-brand hover:bg-brand-hover text-on-primary text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Create Coupon Code</span>
@@ -139,55 +139,55 @@ export default function AdminCampaignsPage() {
 
       {/* Top Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-3xl border border-[#efe8e1] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#fdf5f7] flex items-center justify-center text-[#b45f77]">
+        <div className="bg-surface p-6 rounded-3xl border border-line shadow-xs flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-brand-soft flex items-center justify-center text-brand-ink">
             <Tag className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-[11px] font-bold text-[#8c7e83] uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-muted uppercase tracking-wider">
               Active Coupons
             </span>
-            <p className="text-2xl font-black text-[#201a1c]">
+            <p className="text-2xl font-black text-ink">
               {promos.filter((p) => p.status === 'active').length}
             </p>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-3xl border border-[#efe8e1] shadow-xs flex items-center gap-4">
+        <div className="bg-surface p-6 rounded-3xl border border-line shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
             <TrendingUp className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-[11px] font-bold text-[#8c7e83] uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-muted uppercase tracking-wider">
               Total Redemptions
             </span>
-            <p className="text-2xl font-black text-[#201a1c]">
+            <p className="text-2xl font-black text-ink">
               {promos.reduce((sum, p) => sum + p.usageCount, 0)}
             </p>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-3xl border border-[#efe8e1] shadow-xs flex items-center gap-4">
+        <div className="bg-surface p-6 rounded-3xl border border-line shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600">
             <Megaphone className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-[11px] font-bold text-[#8c7e83] uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-muted uppercase tracking-wider">
               Top Ad Source
             </span>
-            <p className="text-xl font-bold text-[#201a1c]">Facebook / Meta</p>
+            <p className="text-xl font-bold text-ink">Facebook / Meta</p>
           </div>
         </div>
       </div>
 
       {/* Announcement Bar Customizer */}
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#efe8e1] shadow-xs space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-[#efe8e1]">
+      <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-line shadow-xs space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-line">
           <div>
-            <h2 className="text-base font-bold text-[#201a1c]">
+            <h2 className="text-base font-bold text-ink">
               Public Store Top Announcement Bar
             </h2>
-            <p className="text-xs text-[#8c7e83]">
+            <p className="text-xs text-muted">
               Highlighted banner shown to all visitors at the top of the store.
             </p>
           </div>
@@ -205,11 +205,11 @@ export default function AdminCampaignsPage() {
             type="text"
             value={announcementText}
             onChange={(e) => setAnnouncementText(e.target.value)}
-            className="flex-1 px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-xs text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+            className="flex-1 px-4 py-2.5 bg-page border border-line rounded-xl text-xs text-ink focus:outline-none focus:border-brand"
           />
           <button
             type="submit"
-            className="px-6 py-2.5 bg-[#b45f77] hover:bg-[#9e4a62] text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
+            className="px-6 py-2.5 bg-brand hover:bg-brand-hover text-on-primary text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
           >
             Update Banner
           </button>
@@ -217,15 +217,15 @@ export default function AdminCampaignsPage() {
       </div>
 
       {/* Coupons Table */}
-      <div className="bg-white rounded-3xl border border-[#efe8e1] shadow-xs overflow-hidden">
-        <div className="p-6 border-b border-[#efe8e1]">
-          <h2 className="text-base font-bold text-[#201a1c]">Promo Code Preview</h2>
-          <p className="text-xs text-[#8c7e83]">Preview only: these example codes are not saved or applied at checkout.</p>
+      <div className="bg-surface rounded-3xl border border-line shadow-xs overflow-hidden">
+        <div className="p-6 border-b border-line">
+          <h2 className="text-base font-bold text-ink">Promo Code Preview</h2>
+          <p className="text-xs text-muted">Preview only: these example codes are not saved or applied at checkout.</p>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#faf6f2] text-[#8c7e83] font-bold uppercase tracking-wider border-b border-[#efe8e1]">
+            <thead className="bg-page text-muted font-bold uppercase tracking-wider border-b border-line">
               <tr>
                 <th className="py-3.5 px-6">Coupon Code</th>
                 <th className="py-3.5 px-6">Discount</th>
@@ -235,14 +235,14 @@ export default function AdminCampaignsPage() {
                 <th className="py-3.5 px-6 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#efe8e1]">
+            <tbody className="divide-y divide-line">
               {promos.map((p) => (
-                <tr key={p.id} className="hover:bg-[#faf6f2]/50">
-                  <td className="py-4 px-6 font-mono font-bold text-sm text-[#201a1c] flex items-center gap-2">
+                <tr key={p.id} className="hover:bg-page/50">
+                  <td className="py-4 px-6 font-mono font-bold text-sm text-ink flex items-center gap-2">
                     <span>{p.code}</span>
                     <button
                       onClick={() => handleCopy(p.code)}
-                      className="p-1 text-[#8c7e83] hover:text-[#b45f77] cursor-pointer"
+                      className="p-1 text-muted hover:text-brand-ink cursor-pointer"
                       title="Copy code"
                     >
                       {copiedCode === p.code ? (
@@ -252,15 +252,15 @@ export default function AdminCampaignsPage() {
                       )}
                     </button>
                   </td>
-                  <td className="py-4 px-6 font-semibold text-[#b45f77]">
+                  <td className="py-4 px-6 font-semibold text-brand-ink">
                     {p.discountType === 'percentage'
                       ? `${p.discountValue}% Off`
                       : `৳${p.discountValue} Off`}
                   </td>
-                  <td className="py-4 px-6 font-medium text-[#6b5e62]">
+                  <td className="py-4 px-6 font-medium text-muted">
                     ৳{p.minSpend.toLocaleString()}
                   </td>
-                  <td className="py-4 px-6 font-bold text-[#201a1c]">{p.usageCount} times</td>
+                  <td className="py-4 px-6 font-bold text-ink">{p.usageCount} times</td>
                   <td className="py-4 px-6">
                     <span
                       className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${
@@ -276,7 +276,7 @@ export default function AdminCampaignsPage() {
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => handleToggleStatus(p.id)}
-                        className="px-2.5 py-1 border border-[#efe8e1] rounded-lg text-[11px] font-semibold text-[#6b5e62] hover:bg-[#faf6f2] cursor-pointer"
+                        className="px-2.5 py-1 border border-line rounded-lg text-[11px] font-semibold text-muted hover:bg-page cursor-pointer"
                       >
                         {p.status === 'active' ? 'Pause' : 'Activate'}
                       </button>
@@ -298,13 +298,13 @@ export default function AdminCampaignsPage() {
 
       {/* Create Coupon Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-[#efe8e1] p-6 space-y-5">
-            <h3 className="text-base font-bold text-[#201a1c]">New Promo Code</h3>
+        <div className="fixed inset-0 z-50 bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-line p-6 space-y-5">
+            <h3 className="text-base font-bold text-ink">New Promo Code</h3>
 
             <form onSubmit={handleCreatePromo} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                   Coupon Code *
                 </label>
                 <input
@@ -313,19 +313,19 @@ export default function AdminCampaignsPage() {
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   placeholder="e.g. FLASH20"
-                  className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm font-mono font-bold text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                  className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-mono font-bold text-ink focus:outline-none focus:border-brand"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                     Discount Type
                   </label>
                   <select
                     value={discountType}
                     onChange={(e) => setDiscountType(e.target.value as 'percentage' | 'fixed')}
-                    className="w-full px-3 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-xs font-semibold text-[#201a1c]"
+                    className="w-full px-3 py-2.5 bg-page border border-line rounded-xl text-xs font-semibold text-ink"
                   >
                     <option value="percentage">Percentage (%)</option>
                     <option value="fixed">Fixed Amount (BDT)</option>
@@ -333,7 +333,7 @@ export default function AdminCampaignsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                     Value *
                   </label>
                   <input
@@ -342,13 +342,13 @@ export default function AdminCampaignsPage() {
                     required
                     value={discountValue}
                     onChange={(e) => setDiscountValue(Number(e.target.value))}
-                    className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm font-bold text-[#201a1c]"
+                    className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-bold text-ink"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                   Minimum Order Spend (BDT)
                 </label>
                 <input
@@ -356,7 +356,7 @@ export default function AdminCampaignsPage() {
                   min={0}
                   value={minSpend}
                   onChange={(e) => setMinSpend(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm text-[#201a1c]"
+                  className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink"
                 />
               </div>
 
@@ -364,13 +364,13 @@ export default function AdminCampaignsPage() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-bold text-[#6b5e62] border border-[#efe8e1] rounded-xl hover:bg-[#faf6f2]"
+                  className="px-4 py-2 text-xs font-bold text-muted border border-line rounded-xl hover:bg-page"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-[#b45f77] hover:bg-[#9e4a62] text-white text-xs font-bold rounded-xl shadow-md cursor-pointer"
+                  className="px-6 py-2.5 bg-brand hover:bg-brand-hover text-on-primary text-xs font-bold rounded-xl shadow-md cursor-pointer"
                 >
                   Create Code
                 </button>

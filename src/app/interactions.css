@@ -1,0 +1,26 @@
+/* Keep the viewport width stable when a filtered page becomes shorter. */
+html { scrollbar-gutter: stable; }
+.catalog-results { min-height: 520px; overflow-anchor: none; }
+.catalog-active-filters { min-height: 30px; margin-bottom: 16px; }
+.catalog-active-filters > span { max-width: 100%; overflow-wrap: anywhere; }
+.catalog-active-filters button { flex-shrink: 0; }
+.catalog-controls [role=status] { min-width: 130px; font-variant-numeric: tabular-nums; }
+.catalog-product-grid .studio-product-card { animation: catalog-appear 180ms ease-out both; }
+.product-title { min-height: 3.2em; }
+.catalog-skeleton > div { aspect-ratio: 4 / 5; border-radius: 12px; background: var(--theme-skeleton); }
+.catalog-skeleton > span { display: block; height: 12px; width: 80%; margin-top: 16px; border-radius: 6px; background: var(--theme-skeleton); }
+.catalog-skeleton > span:last-child { width: 40%; }
+.catalog-loading { min-height: 430px; }
+.collection-rail { min-height: 300px; }
+.catalog-filter-panel, .cart-panel { animation: filter-enter 200ms ease-out both; }
+.cart-backdrop { animation: catalog-appear 180ms ease-out both; }
+@keyframes filter-enter { from { transform: translateX(100%); opacity: .6; } to { transform: translateX(0); opacity: 1; } }
+@keyframes catalog-appear { from { opacity: .5; } to { opacity: 1; } }
+@media (max-width:640px) {
+  .catalog-results { min-height: 390px; }
+  .catalog-active-filters { min-height: 32px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior: auto; }
+  .catalog-product-grid .studio-product-card, .catalog-filter-panel, .cart-panel, .cart-backdrop { animation: none; }
+}

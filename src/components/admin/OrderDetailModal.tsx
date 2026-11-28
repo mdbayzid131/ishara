@@ -134,17 +134,17 @@ export default function OrderDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden border border-[#efe8e1] flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-surface w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden border border-line flex flex-col max-h-[92vh]">
         {/* Modal Header */}
-        <div className="p-5 bg-[#faf6f2] border-b border-[#efe8e1] flex items-center justify-between">
+        <div className="p-5 bg-page border-b border-line flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#fdf5f7] border border-[#f5d4dc] flex items-center justify-center text-[#b45f77]">
+            <div className="w-10 h-10 rounded-2xl bg-brand-soft border border-brand-soft flex items-center justify-center text-brand-ink">
               <FileText className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-black text-[#201a1c]">{order.orderNumber}</h3>
+                <h3 className="text-lg font-black text-ink">{order.orderNumber}</h3>
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
                     currentStatus === 'pending'
@@ -161,7 +161,7 @@ export default function OrderDetailModal({
                   {currentStatus}
                 </span>
               </div>
-              <p className="text-[11px] text-[#8c7e83]">
+              <p className="text-[11px] text-muted">
                 Placed on {new Date(order.createdAt).toLocaleString()} | Payment: {order.paymentMethod}
               </p>
             </div>
@@ -170,14 +170,14 @@ export default function OrderDetailModal({
           <div className="flex items-center gap-2">
             <button
               onClick={() => onOpenInvoice(order)}
-              className="px-3 py-2 bg-white hover:bg-[#faf6f2] border border-[#efe8e1] text-[#201a1c] text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-2 bg-surface hover:bg-page border border-line text-ink text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <Printer className="w-4 h-4 text-[#b45f77]" />
+              <Printer className="w-4 h-4 text-brand-ink" />
               <span className="hidden sm:inline">Print Slip</span>
             </button>
             <button
               onClick={onClose}
-              className="p-2 text-[#6b5e62] hover:text-[#201a1c] hover:bg-white rounded-xl transition-colors cursor-pointer"
+              className="p-2 text-muted hover:text-ink hover:bg-surface rounded-xl transition-colors cursor-pointer"
               aria-label="Close"
             >
               <X className="w-5 h-5" />
@@ -188,9 +188,9 @@ export default function OrderDetailModal({
         {/* Modal Body */}
         <div className="p-6 sm:p-8 overflow-y-auto space-y-8">
           {/* Status & Courier Action Panel */}
-          <div className="bg-[#faf6f2] p-6 rounded-2xl border border-[#efe8e1] space-y-4">
+          <div className="bg-page p-6 rounded-2xl border border-line space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#b45f77] flex items-center gap-1.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-brand-ink flex items-center gap-1.5">
                 <Truck className="w-4 h-4" /> Fulfillment & Logistics Controls
               </span>
               {saveSuccess && (
@@ -208,13 +208,13 @@ export default function OrderDetailModal({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {/* Order Status */}
               <div>
-                <label className="text-[11px] font-bold text-[#201a1c] block mb-1">
+                <label className="text-[11px] font-bold text-ink block mb-1">
                   Order Status
                 </label>
                 <select
                   value={currentStatus}
                   onChange={(e) => setCurrentStatus(e.target.value as OrderStatus)}
-                  className="w-full bg-white border border-[#efe8e1] rounded-xl px-3 py-2 text-xs font-semibold text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                  className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-semibold text-ink focus:outline-none focus:border-brand"
                 >
                   <option disabled={!canTransitionOrder(order.status, 'pending')} value="pending">Pending (Awaiting Verification)</option>
                   <option disabled={!canTransitionOrder(order.status, 'confirmed')} value="confirmed">Confirmed (Verified with Customer)</option>
@@ -228,13 +228,13 @@ export default function OrderDetailModal({
 
               {/* Courier Provider */}
               <div>
-                <label className="text-[11px] font-bold text-[#201a1c] block mb-1">
+                <label className="text-[11px] font-bold text-ink block mb-1">
                   Courier Partner
                 </label>
                 <select
                   value={courierProvider}
                   onChange={(e) => setCourierProvider(e.target.value)}
-                  className="w-full bg-white border border-[#efe8e1] rounded-xl px-3 py-2 text-xs font-semibold text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                  className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-semibold text-ink focus:outline-none focus:border-brand"
                 >
                   {COURIER_PROVIDERS.map((c) => (
                     <option key={c} value={c}>
@@ -246,7 +246,7 @@ export default function OrderDetailModal({
 
               {/* Courier Tracking Code */}
               <div>
-                <label className="text-[11px] font-bold text-[#201a1c] block mb-1">
+                <label className="text-[11px] font-bold text-ink block mb-1">
                   Tracking Code / Consignment Ref
                 </label>
                 <input
@@ -254,14 +254,14 @@ export default function OrderDetailModal({
                   placeholder="e.g. STDF-192837 or PTH-8821"
                   value={trackingCode}
                   onChange={(e) => setTrackingCode(e.target.value)}
-                  className="w-full bg-white border border-[#efe8e1] rounded-xl px-3 py-2 text-xs text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                  className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-brand"
                 />
               </div>
             </div>
 
             {/* Admin Internal Note */}
             <div>
-              <label className="text-[11px] font-bold text-[#201a1c] block mb-1">
+              <label className="text-[11px] font-bold text-ink block mb-1">
                 Add Audit Log / Internal Admin Note (Optional)
               </label>
               <input
@@ -269,7 +269,7 @@ export default function OrderDetailModal({
                 placeholder="e.g. Called customer on WhatsApp; verified address for 3 PM delivery."
                 value={adminNote}
                 onChange={(e) => setAdminNote(e.target.value)}
-                className="w-full bg-white border border-[#efe8e1] rounded-xl px-3 py-2 text-xs text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-brand"
               />
             </div>
 
@@ -278,7 +278,7 @@ export default function OrderDetailModal({
                 type="button"
                 onClick={handleSave}
                 disabled={isSaving}
-                className="px-5 py-2.5 bg-[#b45f77] hover:bg-[#9e4a62] disabled:opacity-60 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+                className="px-5 py-2.5 bg-brand hover:bg-brand-hover disabled:opacity-60 text-on-primary text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs"
               >
                 <Save className="w-4 h-4" />
                 <span>{isSaving ? 'Saving Changes...' : 'Save Updates'}</span>
@@ -288,49 +288,49 @@ export default function OrderDetailModal({
 
           {/* Customer & Address Details */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="bg-white p-5 rounded-2xl border border-[#efe8e1] space-y-2">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#b45f77] block">
+            <div className="bg-surface p-5 rounded-2xl border border-line space-y-2">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-brand-ink block">
                 Customer Details
               </span>
-              <p className="font-extrabold text-sm text-[#201a1c]">{order.customer.name}</p>
-              <p className="flex items-center gap-1.5 text-xs text-[#6b5e62] font-semibold">
-                <Phone className="w-3.5 h-3.5 text-[#b45f77]" /> {order.customer.phone}
+              <p className="font-extrabold text-sm text-ink">{order.customer.name}</p>
+              <p className="flex items-center gap-1.5 text-xs text-muted font-semibold">
+                <Phone className="w-3.5 h-3.5 text-brand-ink" /> {order.customer.phone}
               </p>
-              <p className="flex items-start gap-1.5 text-xs text-[#6b5e62] leading-relaxed">
-                <MapPin className="w-3.5 h-3.5 text-[#b45f77] shrink-0 mt-0.5" />
+              <p className="flex items-start gap-1.5 text-xs text-muted leading-relaxed">
+                <MapPin className="w-3.5 h-3.5 text-brand-ink shrink-0 mt-0.5" />
                 <span>{order.customer.address}</span>
               </p>
               {order.customer.notes && (
-                <p className="text-xs text-[#8c7e83] italic pt-1 bg-[#faf6f2] p-2 rounded-lg">
+                <p className="text-xs text-muted italic pt-1 bg-page p-2 rounded-lg">
                   Customer Note: &quot;{order.customer.notes}&quot;
                 </p>
               )}
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-[#efe8e1] space-y-2 text-xs">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#b45f77] block">
+            <div className="bg-surface p-5 rounded-2xl border border-line space-y-2 text-xs">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-brand-ink block">
                 Financial Summary (COD)
               </span>
               <div className="space-y-1.5 pt-1">
-                <div className="flex justify-between text-[#6b5e62]">
+                <div className="flex justify-between text-muted">
                   <span>Items Subtotal:</span>
-                  <span className="font-semibold text-[#201a1c]">৳{order.subtotal.toLocaleString()}</span>
+                  <span className="font-semibold text-ink">৳{order.subtotal.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between text-[#6b5e62]">
+                <div className="flex justify-between text-muted">
                   <span>Delivery Zone:</span>
-                  <span className="font-semibold text-[#201a1c]">
+                  <span className="font-semibold text-ink">
                     {order.customer.deliveryZoneName || order.customer.deliveryZone || 'Inside Dhaka'}
                   </span>
                 </div>
-                <div className="flex justify-between text-[#6b5e62]">
+                <div className="flex justify-between text-muted">
                   <span>Delivery Charge:</span>
-                  <span className="font-semibold text-[#201a1c]">
+                  <span className="font-semibold text-ink">
                     {order.deliveryFee === 0 ? 'FREE' : `৳${order.deliveryFee.toLocaleString()}`}
                   </span>
                 </div>
-                <div className="pt-2 border-t border-[#efe8e1] flex justify-between text-sm font-extrabold text-[#201a1c]">
+                <div className="pt-2 border-t border-line flex justify-between text-sm font-extrabold text-ink">
                   <span>Total Due at Doorstep:</span>
-                  <span className="text-[#b45f77]">৳{order.totalAmount.toLocaleString()} BDT</span>
+                  <span className="text-brand-ink">৳{order.totalAmount.toLocaleString()} BDT</span>
                 </div>
               </div>
             </div>
@@ -338,12 +338,12 @@ export default function OrderDetailModal({
 
           {/* Ordered Items Table */}
           <div className="space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#201a1c] block">
+            <span className="text-xs font-bold uppercase tracking-wider text-ink block">
               Ordered Products ({order.items.length})
             </span>
-            <div className="border border-[#efe8e1] rounded-2xl overflow-hidden">
+            <div className="border border-line rounded-2xl overflow-hidden">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#faf6f2] text-[#8c7e83] uppercase tracking-wider border-b border-[#efe8e1]">
+                <thead className="bg-page text-muted uppercase tracking-wider border-b border-line">
                   <tr>
                     <th className="py-3 px-4 font-semibold">Item</th>
                     <th className="py-3 px-4 font-semibold">SKU</th>
@@ -352,34 +352,34 @@ export default function OrderDetailModal({
                     <th className="py-3 px-4 font-semibold text-right">Subtotal</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#efe8e1] text-[#201a1c]">
+                <tbody className="divide-y divide-line text-ink">
                   {order.items.map((item, idx) => (
-                    <tr key={idx} className="hover:bg-[#faf6f2]/40">
+                    <tr key={idx} className="hover:bg-page/40">
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
                           {item.image && (
-                            <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#faf6f2] shrink-0 border border-[#efe8e1]">
+                            <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-page shrink-0 border border-line">
                               <Image src={item.image} alt="" fill sizes="40px" className="object-cover" />
                             </div>
                           )}
                           <div>
                             <span className="font-bold block">{item.title}</span>
                             {item.variantName && (
-                              <span className="text-[11px] text-[#b45f77] block">
+                              <span className="text-[11px] text-brand-ink block">
                                 Option: {item.variantName}
                               </span>
                             )}
                           </div>
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-[11px] text-[#6b5e62]">
+                      <td className="py-3.5 px-4 font-mono text-[11px] text-muted">
                         {item.variantSku || '—'}
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         ৳{item.price.toLocaleString()}
                       </td>
                       <td className="py-3.5 px-4 text-center font-bold">{item.quantity}</td>
-                      <td className="py-3.5 px-4 text-right font-bold text-[#b45f77]">
+                      <td className="py-3.5 px-4 text-right font-bold text-brand-ink">
                         ৳{(item.price * item.quantity).toLocaleString()}
                       </td>
                     </tr>
@@ -392,19 +392,19 @@ export default function OrderDetailModal({
           {/* Audit Timeline */}
           {order.timeline && order.timeline.length > 0 && (
             <div className="space-y-3 pt-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#201a1c] block">
+              <span className="text-xs font-bold uppercase tracking-wider text-ink block">
                 Order Activity & Audit Trail
               </span>
-              <div className="bg-[#faf6f2] p-4 rounded-2xl border border-[#efe8e1] space-y-3">
+              <div className="bg-page p-4 rounded-2xl border border-line space-y-3">
                 {order.timeline.map((event, idx) => (
                   <div key={idx} className="flex items-start gap-3 text-xs">
-                    <div className="w-2 h-2 rounded-full bg-[#b45f77] mt-1.5 shrink-0" />
+                    <div className="w-2 h-2 rounded-full bg-brand mt-1.5 shrink-0" />
                     <div className="flex-1">
-                      <div className="flex items-center justify-between text-[11px] text-[#8c7e83]">
-                        <span className="font-bold text-[#201a1c] uppercase">{event.status} ({event.actor})</span>
+                      <div className="flex items-center justify-between text-[11px] text-muted">
+                        <span className="font-bold text-ink uppercase">{event.status} ({event.actor})</span>
                         <span>{new Date(event.timestamp).toLocaleString()}</span>
                       </div>
-                      <p className="text-[#6b5e62] mt-0.5">{event.note}</p>
+                      <p className="text-muted mt-0.5">{event.note}</p>
                     </div>
                   </div>
                 ))}

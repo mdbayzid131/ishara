@@ -28,6 +28,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Resolve product existence/metadata before committing HTTP headers.
+  htmlLimitedBots: /.*/,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

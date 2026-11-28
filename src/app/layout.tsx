@@ -4,6 +4,8 @@ import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import './studio.css';
 import './reference.css';
+import './palette.css';
+import './interactions.css';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { StoreProvider } from '@/context/StoreContext';
 import { CartProvider } from '@/context/CartContext';
@@ -48,10 +50,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={jakarta.variable} data-scroll-behavior="smooth">
-      <body className="min-h-screen flex flex-col bg-[#faf6f2] text-[#201a1c] antialiased">
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:p-3 focus:rounded-lg">Skip to content</a>
-        <AnalyticsTracker />
-        <StoreProvider><WishlistProvider><CartProvider>
+      <body className="min-h-screen flex flex-col bg-page text-ink antialiased">
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-surface focus:p-3 focus:rounded-lg">Skip to content</a>
+        <StoreProvider><AnalyticsTracker /><WishlistProvider><CartProvider>
           <Suspense fallback={null}>
             <Navbar />
           </Suspense>

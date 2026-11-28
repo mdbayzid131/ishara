@@ -1,0 +1,136 @@
+/*
+ * ISHARA COLOR SETTINGS — edit this section to recolor the whole application.
+ * Keep foreground/background pairs readable. See THEME.md for examples.
+ */
+:root {
+  --theme-primary: #8c3048;
+  --theme-on-primary: #ffffff;
+  --theme-accent-text: var(--theme-primary);
+  --theme-secondary: #b39268;
+  --theme-background: #faf7f2;
+  --theme-surface: #ffffff;
+  --theme-text: #292326;
+  --theme-muted: #6d6266;
+  --theme-border: #e5dcd7;
+  --theme-input-border: #99898d;
+  --theme-inverse: #30242b;
+  --theme-on-inverse: #fff5ed;
+  --theme-success: #386348;
+  --theme-warning: #85550f;
+  --theme-danger: #a52e3f;
+  --theme-info: #315d8b;
+  --theme-rating: #a76a12;
+  --theme-overlay: #160c13;
+  --theme-white: #ffffff;
+  --theme-black: #000000;
+  /* Decorative preview swatches; actual product colors remain product data. */
+  --theme-swatch-beauty: #a46664;
+  --theme-swatch-neutral: #b8a28a;
+
+  /* Automatically derived shades — usually no need to change these. */
+  --theme-primary-hover: color-mix(in srgb, var(--theme-primary) 82%, var(--theme-black));
+  --theme-primary-soft: color-mix(in srgb, var(--theme-primary) 7%, var(--theme-surface));
+  --theme-primary-border: color-mix(in srgb, var(--theme-primary) 25%, var(--theme-border));
+  --theme-secondary-soft: color-mix(in srgb, var(--theme-secondary) 12%, var(--theme-surface));
+  --theme-subtle: color-mix(in srgb, var(--theme-background) 85%, var(--theme-border));
+  --theme-skeleton: color-mix(in srgb, var(--theme-border) 65%, var(--theme-background));
+  --theme-inverse-muted: color-mix(in srgb, var(--theme-on-inverse) 76%, var(--theme-inverse));
+  --theme-inverse-line: color-mix(in srgb, var(--theme-on-inverse) 24%, var(--theme-inverse));
+  --theme-inverse-accent: color-mix(in srgb, var(--theme-secondary) 45%, var(--theme-on-inverse));
+  --theme-inverse-raised: color-mix(in srgb, var(--theme-on-inverse) 7%, var(--theme-inverse));
+  --theme-focus: var(--theme-primary);
+  --theme-shadow: color-mix(in srgb, var(--theme-text) 8%, transparent);
+
+  /* Compatibility aliases for editorial components. */
+  --background: var(--theme-background);
+  --foreground: var(--theme-text);
+  --card-bg: var(--theme-surface);
+  --border-color: var(--theme-border);
+  --studio-red: var(--theme-accent-text);
+  --studio-muted: var(--theme-muted);
+  --studio-line: var(--theme-border);
+  --store-primary: var(--theme-primary);
+  --store-primary-hover: var(--theme-primary-hover);
+  --store-soft: var(--theme-primary-soft);
+  --store-hover: var(--theme-primary-hover);
+}
+
+/* Semantic Tailwind utilities: bg-brand, text-ink, border-line, etc. */
+@theme inline {
+  --color-brand: var(--theme-primary);
+  --color-brand-ink: var(--theme-accent-text);
+  --color-brand-hover: var(--theme-primary-hover);
+  --color-brand-soft: var(--theme-primary-soft);
+  --color-brand-line: var(--theme-primary-border);
+  --color-on-primary: var(--theme-on-primary);
+  --color-secondary: var(--theme-secondary);
+  --color-secondary-soft: var(--theme-secondary-soft);
+  --color-page: var(--theme-background);
+  --color-surface: var(--theme-surface);
+  --color-subtle: var(--theme-subtle);
+  --color-ink: var(--theme-text);
+  --color-muted: var(--theme-muted);
+  --color-line: var(--theme-border);
+  --color-input-line: var(--theme-input-border);
+  --color-inverse: var(--theme-inverse);
+  --color-on-inverse: var(--theme-on-inverse);
+  --color-overlay: var(--theme-overlay);
+  --color-white: var(--theme-white);
+  --color-black: var(--theme-overlay);
+  --color-inverse-muted: var(--theme-inverse-muted);
+  --color-inverse-line: var(--theme-inverse-line);
+  --color-inverse-accent: var(--theme-inverse-accent);
+  --color-inverse-raised: var(--theme-inverse-raised);
+  --color-skeleton: var(--theme-skeleton);
+  --color-amber-100: color-mix(in srgb, var(--theme-warning) 12%, var(--theme-surface));
+  --color-amber-200: color-mix(in srgb, var(--theme-warning) 28%, var(--theme-surface));
+  --color-amber-400: var(--theme-rating);
+  --color-amber-50: color-mix(in srgb, var(--theme-warning) 7%, var(--theme-surface));
+  --color-amber-600: var(--theme-warning);
+  --color-amber-700: var(--theme-warning);
+  --color-amber-800: color-mix(in srgb, var(--theme-warning) 85%, var(--theme-black));
+  --color-amber-900: color-mix(in srgb, var(--theme-warning) 70%, var(--theme-black));
+  --color-blue-100: color-mix(in srgb, var(--theme-info) 12%, var(--theme-surface));
+  --color-blue-200: color-mix(in srgb, var(--theme-info) 28%, var(--theme-surface));
+  --color-blue-50: color-mix(in srgb, var(--theme-info) 7%, var(--theme-surface));
+  --color-blue-700: var(--theme-info);
+  --color-blue-800: color-mix(in srgb, var(--theme-info) 85%, var(--theme-black));
+  --color-emerald-100: color-mix(in srgb, var(--theme-success) 12%, var(--theme-surface));
+  --color-emerald-200: color-mix(in srgb, var(--theme-success) 28%, var(--theme-surface));
+  --color-emerald-50: color-mix(in srgb, var(--theme-success) 7%, var(--theme-surface));
+  --color-emerald-600: var(--theme-success);
+  --color-emerald-700: var(--theme-success);
+  --color-emerald-800: color-mix(in srgb, var(--theme-success) 85%, var(--theme-black));
+  --color-gray-300: var(--theme-border);
+  --color-indigo-200: color-mix(in srgb, var(--theme-info) 28%, var(--theme-surface));
+  --color-indigo-50: color-mix(in srgb, var(--theme-info) 7%, var(--theme-surface));
+  --color-indigo-800: color-mix(in srgb, var(--theme-info) 85%, var(--theme-black));
+  --color-orange-200: color-mix(in srgb, var(--theme-warning) 28%, var(--theme-surface));
+  --color-orange-50: color-mix(in srgb, var(--theme-warning) 7%, var(--theme-surface));
+  --color-orange-800: color-mix(in srgb, var(--theme-warning) 85%, var(--theme-black));
+  --color-purple-100: color-mix(in srgb, var(--theme-secondary) 12%, var(--theme-surface));
+  --color-purple-200: color-mix(in srgb, var(--theme-secondary) 28%, var(--theme-surface));
+  --color-purple-50: color-mix(in srgb, var(--theme-secondary) 7%, var(--theme-surface));
+  --color-purple-700: var(--theme-secondary);
+  --color-purple-800: color-mix(in srgb, var(--theme-secondary) 85%, var(--theme-black));
+  --color-red-200: color-mix(in srgb, var(--theme-danger) 28%, var(--theme-surface));
+  --color-red-400: var(--theme-danger);
+  --color-red-50: color-mix(in srgb, var(--theme-danger) 7%, var(--theme-surface));
+  --color-red-500: var(--theme-danger);
+  --color-red-600: var(--theme-danger);
+  --color-red-700: var(--theme-danger);
+  --color-red-800: color-mix(in srgb, var(--theme-danger) 85%, var(--theme-black));
+  --color-red-950: color-mix(in srgb, var(--theme-danger) 70%, var(--theme-black));
+  --color-rose-100: color-mix(in srgb, var(--theme-primary) 12%, var(--theme-surface));
+  --color-rose-200: color-mix(in srgb, var(--theme-primary) 28%, var(--theme-surface));
+  --color-rose-300: color-mix(in srgb, var(--theme-primary) 50%, var(--theme-surface));
+  --color-rose-50: color-mix(in srgb, var(--theme-primary) 7%, var(--theme-surface));
+  --color-rose-500: var(--theme-primary);
+  --color-rose-600: var(--theme-primary);
+  --color-rose-700: var(--theme-primary);
+  --color-rose-800: color-mix(in srgb, var(--theme-primary) 85%, var(--theme-black));
+  --color-rose-900: color-mix(in srgb, var(--theme-primary) 70%, var(--theme-black));
+  --color-rose-950: color-mix(in srgb, var(--theme-primary) 70%, var(--theme-black));
+  --color-slate-100: var(--theme-border);
+  --color-slate-700: var(--theme-muted);
+}

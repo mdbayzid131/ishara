@@ -10,7 +10,8 @@
     "seed": "npx tsx --env-file=.env.local src/scripts/seed.ts",
     "test": "tsx src/tests/run-all-tests.ts",
     "test:db": "node --env-file=.env.local --import tsx src/tests/database.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:theme": "node scripts/check-theme.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

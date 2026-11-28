@@ -74,7 +74,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (isAuthenticated === null) {
     return (
-      <div className="min-h-screen bg-[#201a1c] flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-inverse flex flex-col items-center justify-center p-4">
         <div className="relative w-40 h-14 mb-4 animate-pulse">
           <Image
             src="/images/ishara-logo.png"
@@ -85,7 +85,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           />
         </div>
         <div className="flex items-center gap-2 text-rose-300 text-xs font-semibold">
-          <Loader2 className="w-4 h-4 animate-spin text-[#b45f77]" />
+          <Loader2 className="w-4 h-4 animate-spin text-brand-ink" />
           <span>Verifying admin session...</span>
         </div>
       </div>
@@ -116,9 +116,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   ];
 
   return (
-    <div className="min-h-screen bg-[#faf6f2] flex flex-col md:flex-row">
+    <div className="min-h-screen bg-page flex flex-col md:flex-row">
       {/* Mobile Header Bar */}
-      <div className="md:hidden bg-[#201a1c] border-b border-[#3d3437] px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+      <div className="md:hidden bg-inverse border-b border-inverse-line px-4 py-3 flex items-center justify-between sticky top-0 z-40">
         <div className="relative w-28 h-8">
           <Image
             src="/images/ishara-logo.png"
@@ -130,7 +130,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="p-2 text-[#ded5d7] hover:text-white rounded-lg bg-[#2c2527] border border-[#3d3437]"
+          className="p-2 text-on-inverse hover:text-on-inverse rounded-lg bg-inverse-raised border border-inverse-line"
           aria-label="Toggle menu"
         >
           {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -141,11 +141,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside
         className={`${
           isMobileMenuOpen ? 'block' : 'hidden'
-        } md:flex w-full md:w-64 bg-[#201a1c] text-[#ded5d7] flex-col justify-between shrink-0 border-r border-[#3d3437] z-30 md:sticky md:top-0 md:h-screen`}
+        } md:flex w-full md:w-64 bg-inverse text-on-inverse flex-col justify-between shrink-0 border-r border-inverse-line z-30 md:sticky md:top-0 md:h-screen`}
       >
         <div className="overflow-y-auto">
           {/* Brand header */}
-          <div className="p-6 border-b border-[#3d3437] hidden md:block">
+          <div className="p-6 border-b border-inverse-line hidden md:block">
             <div className="relative w-36 h-10">
               <Image
                 src="/images/ishara-logo.png"
@@ -155,7 +155,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 className="object-contain brightness-125"
               />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#b45f77] block mt-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-inverse-accent block mt-2">
               Merchant Admin Portal
             </span>
           </div>
@@ -174,8 +174,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   href={item.href}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                     isActive
-                      ? 'bg-[#b45f77] text-white shadow-sm'
-                      : 'text-[#8c7e83] hover:text-white hover:bg-[#2c2527]'
+                      ? 'bg-brand text-on-primary shadow-sm'
+                      : 'text-inverse-muted hover:text-on-inverse hover:bg-inverse-raised'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -187,14 +187,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         {/* Footer actions */}
-        <div className="p-4 border-t border-[#3d3437] space-y-2 shrink-0">
+        <div className="p-4 border-t border-inverse-line space-y-2 shrink-0">
           <Link
             href="/"
             target="_blank"
-            className="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs text-[#8c7e83] hover:text-white hover:bg-[#2c2527] transition-all"
+            className="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs text-inverse-muted hover:text-on-inverse hover:bg-inverse-raised transition-all"
           >
             <span className="flex items-center gap-2">
-              <Store className="w-4 h-4 text-[#c5a880]" />
+              <Store className="w-4 h-4 text-secondary" />
               <span>View Live Store</span>
             </span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -202,7 +202,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:text-white hover:bg-rose-950/40 transition-all text-left cursor-pointer"
+            className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:text-on-inverse hover:bg-rose-950/40 transition-all text-left cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>

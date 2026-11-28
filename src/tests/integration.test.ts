@@ -35,6 +35,13 @@ async function runIntegrationTests() {
   const notFoundRes = await fetch(`${BASE_URL}/api/products/definitely-fake-slug-xyz`);
   assert(notFoundRes.status === 404, `Fake slug should return 404, got ${notFoundRes.status}`);
   console.log('✓ Invalid product slug correctly returned 404');
+  const missingPage = await fetch(`${BASE_URL}/products/definitely-fake-slug-xyz`);
+  assert(missingPage.status === 404, `Missing product HTML must return 404, got ${missingPage.status}`);
+  const productPage = await fetch(`${BASE_URL}/products/${slug}`);
+  const productHtml = await productPage.text();
+  assert(productPage.status === 200 && productHtml.includes('| Ishara</title>'), 'Product title must be rendered on the server');
+  assert(productHtml.includes(`href="https://ishara.com.bd/products/${slug}"`), 'Product canonical URL must be rendered on the server');
+  console.log('✓ Product HTML: real 404, per-product title and canonical URL');
 
   // --- TEST 2: Authoritative Server-Side Quote Engine ---
   console.log('\n--- 2. AUTHORITATIVE QUOTE & DELIVERY PRICING ---');

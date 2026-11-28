@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
+import { useAdminList } from '@/lib/use-admin-list';
+import ListPagination from '@/components/admin/ListPagination';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -14,14 +16,15 @@ import {
   X,
   Save,
 } from 'lucide-react';
+import { useStore } from '@/context/StoreContext';
 import { CATEGORIES } from '@/data/mockProducts';
 import { Product, ProductVariant } from '@/types';
 
 export default function AdminProductsPage() {
-  const [productsList, setProductsList] = useState<Product[]>([]);
+  const { categories } = useStore();
+  const categoryOptions = categories.length ? categories : CATEGORIES;
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [isLoading, setIsLoading] = useState(false);
 
   // Quick Stock / Status Edit Modal state
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -31,38 +34,10 @@ export default function AdminProductsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const fetchProducts = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const res = await fetch('/api/products?limit=100&includeUnpublished=1');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success && data.products) {
-          setProductsList(data.products);
-        }
-      }
-    } catch (err) {
-      console.error('Failed to load products:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    let isMounted = true;
-    fetch('/api/products?limit=100&includeUnpublished=1')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.success && data.products && isMounted) {
-          setProductsList(data.products);
-        }
-      })
-      .catch((err) => console.error('Failed to load products:', err));
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  const [page, setPage] = useState(1);
+  const listQuery = new URLSearchParams({ includeUnpublished: '1', limit: '25', page: String(page), q: searchTerm, category: selectedCategory });
+  const { data, isLoading, error: listError, refresh: fetchProducts } = useAdminList<{ products: Product[]; total: number; page: number; totalPages: number }>('/api/products?' + listQuery.toString());
+  const productsList = listError ? [] : data?.products || [];
 
   const handleOpenEdit = (prod: Product) => {
     setEditingProduct(prod);
@@ -99,17 +74,7 @@ export default function AdminProductsPage() {
       });
 
       if (res.ok) {
-        setProductsList((prev) =>
-          prev.map((p) =>
-            p.slug === editingProduct.slug
-              ? {
-                  ...p,
-                  totalStock: calculatedStock,
-                  variants: editVariants,
-                }
-              : p
-          )
-        );
+        fetchProducts();
         setFeedbackMsg({ type: 'success', text: 'Inventory updated successfully!' });
         setTimeout(() => {
           setEditingProduct(null);
@@ -127,24 +92,17 @@ export default function AdminProductsPage() {
     }
   };
 
-  const filteredProducts = productsList.filter((p) => {
-    if (selectedCategory !== 'all' && p.categorySlug !== selectedCategory) return false;
-    if (searchTerm.trim()) {
-      const q = searchTerm.toLowerCase();
-      return p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
-    }
-    return true;
-  });
+  const filteredProducts = productsList;
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#201a1c]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">
             Product Catalog & Variant Inventory
           </h1>
-          <p className="text-xs sm:text-sm text-[#6b5e62] mt-0.5">
+          <p className="text-xs sm:text-sm text-muted mt-0.5">
             Manage your collections, individual variant SKUs, price tags, and real-time stock levels.
           </p>
         </div>
@@ -152,7 +110,7 @@ export default function AdminProductsPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/admin/products/new"
-            className="px-3.5 py-2.5 bg-[#b45f77] hover:bg-[#9e4a62] text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-1.5"
+            className="px-3.5 py-2.5 bg-brand hover:bg-brand-hover text-on-primary text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>Add Product</span>
@@ -160,36 +118,36 @@ export default function AdminProductsPage() {
           <button
             onClick={fetchProducts}
             disabled={isLoading}
-            className="px-3.5 py-2.5 bg-white border border-[#efe8e1] hover:bg-[#faf6f2] text-[#201a1c] text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer"
+            className="px-3.5 py-2.5 bg-surface border border-line hover:bg-page text-ink text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#b45f77]' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-brand-ink' : ''}`} />
             <span>Refresh</span>
           </button>
         </div>
       </div>
 
       {/* Filters Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-[#efe8e1] shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-surface p-4 rounded-2xl border border-line shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative w-full sm:w-80">
           <input
             type="text"
             placeholder="Search products by title or category..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-xs text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+            onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
+            className="w-full pl-9 pr-4 py-2.5 bg-page border border-line rounded-xl text-xs text-ink focus:outline-none focus:border-brand"
           />
-          <Search className="w-4 h-4 text-[#8c7e83] absolute left-3 top-3" />
+          <Search className="w-4 h-4 text-muted absolute left-3 top-3" />
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <Filter className="w-4 h-4 text-[#8c7e83]" />
+          <Filter className="w-4 h-4 text-muted" />
           <select
             value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="bg-[#faf6f2] border border-[#efe8e1] text-xs py-2 px-3 rounded-xl font-medium text-[#201a1c] focus:outline-none focus:border-[#b45f77] cursor-pointer"
+            onChange={(e) => { setSelectedCategory(e.target.value); setPage(1); }}
+            className="bg-page border border-line text-xs py-2 px-3 rounded-xl font-medium text-ink focus:outline-none focus:border-brand cursor-pointer"
           >
             <option value="all">All Categories</option>
-            {CATEGORIES.map((cat) => (
+            {categoryOptions.map((cat) => (
               <option key={cat.id} value={cat.slug}>
                 {cat.name}
               </option>
@@ -198,11 +156,13 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-3xl border border-[#efe8e1] shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
+      {listError && <div role="alert" className="p-4 border border-line rounded-xl text-sm">{listError} <button className="text-brand-ink underline ml-2" onClick={fetchProducts}>Retry</button></div>}
+      <ListPagination page={data?.page || 1} totalPages={data?.totalPages || 1} total={data?.total || 0} loading={isLoading} onPage={setPage} />
+            {/* Table */}
+      <div className="bg-surface rounded-3xl border border-line shadow-xs overflow-hidden">
+        <div className="overflow-x-auto" aria-busy={isLoading} inert={isLoading}>
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#faf6f2] text-[#8c7e83] uppercase tracking-wider border-b border-[#efe8e1]">
+            <thead className="bg-page text-muted uppercase tracking-wider border-b border-line">
               <tr>
                 <th className="py-4 px-6 font-semibold">Product</th>
                 <th className="py-4 px-6 font-semibold">Category</th>
@@ -213,12 +173,13 @@ export default function AdminProductsPage() {
                 <th className="py-4 px-6 font-semibold text-right">Stock Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#efe8e1] text-[#201a1c]">
+            <tbody className="divide-y divide-line text-ink">
+              {!isLoading && !listError && filteredProducts.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-muted">No products match these filters.</td></tr>}
               {filteredProducts.map((p) => (
-                <tr key={p.id || p.slug} className="hover:bg-[#faf6f2]/50 transition-colors">
+                <tr key={p.id || p.slug} className="hover:bg-page/50 transition-colors">
                   <td className="py-4 px-6">
                     <div className="flex items-center gap-3">
-                      <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[#faf6f2] shrink-0 border border-[#efe8e1]">
+                      <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-page shrink-0 border border-line">
                         <Image
                           src={p.images && p.images[0] ? p.images[0] : '/images/placeholder.jpg'}
                           alt=""
@@ -228,24 +189,24 @@ export default function AdminProductsPage() {
                         />
                       </div>
                       <div>
-                        <h4 className="font-bold text-[#201a1c] max-w-xs truncate">{p.title}</h4>
-                        <span className="text-[11px] text-[#8c7e83]">
+                        <h4 className="font-bold text-ink max-w-xs truncate">{p.title}</h4>
+                        <span className="text-[11px] text-muted">
                           SKU: {p.variants && p.variants[0]?.sku ? p.variants[0].sku : p.slug}
                         </span>
                       </div>
                     </div>
                   </td>
-                  <td className="py-4 px-6 font-medium text-[#6b5e62]">{p.category}</td>
-                  <td className="py-4 px-6 font-bold text-[#b45f77]">
+                  <td className="py-4 px-6 font-medium text-muted">{p.category}</td>
+                  <td className="py-4 px-6 font-bold text-brand-ink">
                     ৳{p.basePrice.toLocaleString()}
                   </td>
                   <td className="py-4 px-6">
                     {p.hasVariants && p.variants?.length ? (
-                      <span className="px-2.5 py-1 bg-[#fdf5f7] text-[#b45f77] rounded-full text-[10px] font-bold">
+                      <span className="px-2.5 py-1 bg-brand-soft text-brand-ink rounded-full text-[10px] font-bold">
                         {p.variants.length} Variants
                       </span>
                     ) : (
-                      <span className="text-[#8c7e83]">Standard</span>
+                      <span className="text-muted">Standard</span>
                     )}
                   </td>
                   <td className="py-4 px-6">
@@ -282,7 +243,7 @@ export default function AdminProductsPage() {
                   <td className="py-4 px-6 text-right">
                     <button
                       onClick={() => handleOpenEdit(p)}
-                      className="px-3 py-1.5 rounded-xl border border-[#efe8e1] hover:text-[#b45f77] hover:bg-[#faf6f2] font-semibold text-xs flex items-center gap-1.5 ml-auto cursor-pointer transition-colors"
+                      className="px-3 py-1.5 rounded-xl border border-line hover:text-brand-ink hover:bg-page font-semibold text-xs flex items-center gap-1.5 ml-auto cursor-pointer transition-colors"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Edit Stock</span>
@@ -297,20 +258,20 @@ export default function AdminProductsPage() {
 
       {/* Edit Product Stock & Status Modal */}
       {editingProduct && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden border border-[#efe8e1] flex flex-col">
-            <div className="p-5 bg-[#faf6f2] border-b border-[#efe8e1] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden border border-line flex flex-col">
+            <div className="p-5 bg-page border-b border-line flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-[#b45f77] uppercase tracking-wider block">
+                <span className="text-xs font-bold text-brand-ink uppercase tracking-wider block">
                   Quick Stock Adjustment
                 </span>
-                <h3 className="font-bold text-sm text-[#201a1c] max-w-md truncate">
+                <h3 className="font-bold text-sm text-ink max-w-md truncate">
                   {editingProduct.title}
                 </h3>
               </div>
               <button
                 onClick={() => setEditingProduct(null)}
-                className="p-2 text-[#6b5e62] hover:text-[#201a1c] rounded-xl cursor-pointer"
+                className="p-2 text-muted hover:text-ink rounded-xl cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -331,13 +292,13 @@ export default function AdminProductsPage() {
 
               {/* Status */}
               <div>
-                <label className="text-xs font-bold text-[#201a1c] block mb-1">
+                <label className="text-xs font-bold text-ink block mb-1">
                   Catalog Status
                 </label>
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value)}
-                  className="w-full bg-[#faf6f2] border border-[#efe8e1] rounded-xl px-3 py-2 text-xs font-semibold text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                  className="w-full bg-page border border-line rounded-xl px-3 py-2 text-xs font-semibold text-ink focus:outline-none focus:border-brand"
                 >
                   <option value="published">Published (Visible in Store)</option>
                   <option value="draft">Draft (Hidden)</option>
@@ -348,23 +309,23 @@ export default function AdminProductsPage() {
               {/* Variants Stock Editor */}
               {editVariants && editVariants.length > 0 ? (
                 <div className="space-y-3">
-                  <label className="text-xs font-bold text-[#201a1c] block">
+                  <label className="text-xs font-bold text-ink block">
                     Variant-Level Stock Quantities
                   </label>
-                  <div className="space-y-2 border border-[#efe8e1] rounded-2xl p-3 bg-[#faf6f2]/50 max-h-56 overflow-y-auto">
+                  <div className="space-y-2 border border-line rounded-2xl p-3 bg-page/50 max-h-56 overflow-y-auto">
                     {editVariants.map((v, idx) => (
                       <div
                         key={v.sku || idx}
-                        className="flex items-center justify-between p-2.5 bg-white rounded-xl border border-[#efe8e1]"
+                        className="flex items-center justify-between p-2.5 bg-surface rounded-xl border border-line"
                       >
                         <div className="min-w-0 pr-3">
-                          <span className="font-bold text-xs text-[#201a1c] block truncate">
+                          <span className="font-bold text-xs text-ink block truncate">
                             {v.name}
                           </span>
-                          <span className="text-[11px] font-mono text-[#8c7e83]">{v.sku}</span>
+                          <span className="text-[11px] font-mono text-muted">{v.sku}</span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <label className="text-[11px] text-[#8c7e83]">Stock:</label>
+                          <label className="text-[11px] text-muted">Stock:</label>
                           <input
                             type="number"
                             min="0"
@@ -375,7 +336,7 @@ export default function AdminProductsPage() {
                                 prev.map((item, i) => (i === idx ? { ...item, stock: val } : item))
                               );
                             }}
-                            className="w-20 px-2.5 py-1.5 bg-[#faf6f2] border border-[#efe8e1] rounded-lg text-xs font-bold text-center text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                            className="w-20 px-2.5 py-1.5 bg-page border border-line rounded-lg text-xs font-bold text-center text-ink focus:outline-none focus:border-brand"
                           />
                         </div>
                       </div>
@@ -384,7 +345,7 @@ export default function AdminProductsPage() {
                 </div>
               ) : (
                 <div>
-                  <label className="text-xs font-bold text-[#201a1c] block mb-1">
+                  <label className="text-xs font-bold text-ink block mb-1">
                     Available Stock Count
                   </label>
                   <input
@@ -392,7 +353,7 @@ export default function AdminProductsPage() {
                     min="0"
                     value={editTotalStock}
                     onChange={(e) => setEditTotalStock(Math.max(0, parseInt(e.target.value) || 0))}
-                    className="w-full px-3 py-2 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-xs font-bold text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                    className="w-full px-3 py-2 bg-page border border-line rounded-xl text-xs font-bold text-ink focus:outline-none focus:border-brand"
                   />
                 </div>
               )}
@@ -401,7 +362,7 @@ export default function AdminProductsPage() {
                 <button
                   type="button"
                   onClick={() => setEditingProduct(null)}
-                  className="px-4 py-2 border border-[#efe8e1] text-xs font-bold rounded-xl hover:bg-[#faf6f2] transition-colors cursor-pointer"
+                  className="px-4 py-2 border border-line text-xs font-bold rounded-xl hover:bg-page transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -409,7 +370,7 @@ export default function AdminProductsPage() {
                   type="button"
                   onClick={handleSaveProductEdit}
                   disabled={isSaving}
-                  className="px-5 py-2 bg-[#b45f77] hover:bg-[#9e4a62] disabled:opacity-60 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+                  className="px-5 py-2 bg-brand hover:bg-brand-hover disabled:opacity-60 text-on-primary text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs"
                 >
                   <Save className="w-4 h-4" />
                   <span>{isSaving ? 'Saving...' : 'Save Stock'}</span>

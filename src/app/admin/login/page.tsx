@@ -44,12 +44,12 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#201a1c] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-inverse flex items-center justify-center p-4">
       {/* Decorative Blur Orbs */}
-      <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-[#b45f77]/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-[#c5a880]/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-brand/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-secondary/15 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="w-full max-w-md bg-[#2c2527] border border-[#3d3437] rounded-3xl p-8 sm:p-10 shadow-2xl relative z-10 space-y-6">
+      <div className="w-full max-w-md bg-inverse-raised border border-inverse-line rounded-3xl p-8 sm:p-10 shadow-2xl relative z-10 space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-3">
           <div className="relative w-40 h-14 mx-auto">
@@ -63,8 +63,8 @@ export default function AdminLoginPage() {
             />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white">Staff Backoffice Access</h1>
-            <p className="text-xs text-[#8c7e83] mt-0.5">
+            <h1 className="text-xl font-bold text-on-inverse">Staff Backoffice Access</h1>
+            <p className="text-xs text-inverse-muted mt-0.5">
               Secure administrative gateway for Ishara operations
             </p>
           </div>
@@ -81,7 +81,7 @@ export default function AdminLoginPage() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#ded5d7] uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-on-inverse uppercase tracking-wider mb-1.5">
               Admin Email
             </label>
             <div className="relative">
@@ -90,15 +90,15 @@ export default function AdminLoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 bg-[#201a1c] border border-[#3d3437] rounded-xl text-sm text-white focus:outline-none focus:border-[#b45f77] focus:ring-1 focus:ring-[#b45f77]"
+                className="w-full pl-10 pr-4 py-3 bg-inverse border border-inverse-line rounded-xl text-sm text-on-inverse focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
                 placeholder="admin@ishara.com.bd"
               />
-              <Mail className="w-4 h-4 text-[#8c7e83] absolute left-3.5 top-3.5" />
+              <Mail className="w-4 h-4 text-inverse-muted absolute left-3.5 top-3.5" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#ded5d7] uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-on-inverse uppercase tracking-wider mb-1.5">
               Secret Password
             </label>
             <div className="relative">
@@ -107,14 +107,14 @@ export default function AdminLoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-3 bg-[#201a1c] border border-[#3d3437] rounded-xl text-sm text-white focus:outline-none focus:border-[#b45f77] focus:ring-1 focus:ring-[#b45f77]"
+                className="w-full pl-10 pr-10 py-3 bg-inverse border border-inverse-line rounded-xl text-sm text-on-inverse focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
                 placeholder="••••••••••••"
               />
-              <Lock className="w-4 h-4 text-[#8c7e83] absolute left-3.5 top-3.5" />
+              <Lock className="w-4 h-4 text-inverse-muted absolute left-3.5 top-3.5" />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="p-1 text-[#8c7e83] hover:text-white absolute right-3 top-2.5"
+                className="p-1 text-inverse-muted hover:text-on-inverse absolute right-3 top-2.5"
                 aria-label="Toggle password visibility"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -125,7 +125,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3.5 px-4 bg-[#b45f77] hover:bg-[#9e4a62] disabled:opacity-50 text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 mt-2"
+            className="w-full py-3.5 px-4 bg-brand hover:bg-brand-hover disabled:opacity-50 text-on-primary font-bold text-xs sm:text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 mt-2"
           >
             <ShieldCheck className="w-4 h-4" />
             <span>{isLoading ? 'Verifying Credentials...' : 'Sign In to Dashboard'}</span>
@@ -135,7 +135,7 @@ export default function AdminLoginPage() {
         <div className="text-center pt-2">
           <Link
             href="/"
-            className="text-xs text-[#8c7e83] hover:text-white transition-colors underline"
+            className="text-xs text-inverse-muted hover:text-on-inverse transition-colors underline"
           >
             ← Back to Public Storefront
           </Link>

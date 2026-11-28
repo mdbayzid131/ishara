@@ -5,6 +5,8 @@
 
 import { runBusinessRulesTests } from './business-rules.test';
 import { runCheckoutRegressionTests } from './checkout-regressions.test';
+import { runCatalogTests } from './catalog.test';
+import { runTrackingTests } from './tracking.test';
 
 async function main() {
   console.log('\n======================================================');
@@ -15,6 +17,8 @@ async function main() {
     // 1. Run Unit / Business Rules Tests
     runBusinessRulesTests();
     await runCheckoutRegressionTests();
+    await runCatalogTests();
+    runTrackingTests();
 
     // 2. Run Integration Tests
     console.log('\nStarting API & Security Integration Tests...');

@@ -85,10 +85,10 @@ export default function AdminSettingsPage() {
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#201a1c]">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">
           Store & Delivery Settings
         </h1>
-        <p className="text-xs sm:text-sm text-[#6b5e62] mt-0.5">
+        <p className="text-xs sm:text-sm text-muted mt-0.5">
           Configure delivery rates for Bangladesh zones, store support contacts, and marketing tracking.
         </p>
       </div>
@@ -112,17 +112,17 @@ export default function AdminSettingsPage() {
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Delivery Fees Card */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#efe8e1] shadow-xs space-y-5">
-          <div className="pb-3 border-b border-[#efe8e1]">
-            <h2 className="text-base font-bold text-[#201a1c]">
+        <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-line shadow-xs space-y-5">
+          <div className="pb-3 border-b border-line">
+            <h2 className="text-base font-bold text-ink">
               Cash on Delivery (COD) Zone Rates
             </h2>
-            <p className="text-xs text-[#8c7e83]">These fees are applied automatically during guest checkout.</p>
+            <p className="text-xs text-muted">These fees are applied automatically during guest checkout.</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 Inside Dhaka Delivery Fee (BDT)
               </label>
               <input
@@ -131,12 +131,12 @@ export default function AdminSettingsPage() {
                 required
                 value={insideDhakaFee}
                 onChange={(e) => setInsideDhakaFee(Number(e.target.value))}
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm font-bold text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-bold text-ink focus:outline-none focus:border-brand"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 Outside Dhaka Delivery Fee (BDT)
               </label>
               <input
@@ -145,13 +145,13 @@ export default function AdminSettingsPage() {
                 required
                 value={outsideDhakaFee}
                 onChange={(e) => setOutsideDhakaFee(Number(e.target.value))}
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm font-bold text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-bold text-ink focus:outline-none focus:border-brand"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
               Free Shipping Order Threshold (BDT)
             </label>
             <input
@@ -160,23 +160,23 @@ export default function AdminSettingsPage() {
               required
               value={freeShippingThreshold}
               onChange={(e) => setFreeShippingThreshold(Number(e.target.value))}
-              className="w-full sm:w-1/2 px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm font-bold text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+              className="w-full sm:w-1/2 px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-bold text-ink focus:outline-none focus:border-brand"
             />
-            <span className="text-[11px] text-[#8c7e83] mt-1 block">
+            <span className="text-[11px] text-muted mt-1 block">
               Cart subtotal required for zero delivery charge inside Dhaka.
             </span>
           </div>
         </div>
 
         {/* Store Profile */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#efe8e1] shadow-xs space-y-5">
-          <div className="pb-3 border-b border-[#efe8e1]">
-            <h2 className="text-base font-bold text-[#201a1c]">Store Support Details</h2>
+        <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-line shadow-xs space-y-5">
+          <div className="pb-3 border-b border-line">
+            <h2 className="text-base font-bold text-ink">Store Support Details</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 Store Name
               </label>
               <input
@@ -184,12 +184,12 @@ export default function AdminSettingsPage() {
                 required
                 value={storeName}
                 onChange={(e) => setStoreName(e.target.value)}
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 Customer Support / WhatsApp Phone
               </label>
               <input
@@ -197,12 +197,12 @@ export default function AdminSettingsPage() {
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 Support Email
               </label>
               <input
@@ -210,20 +210,20 @@ export default function AdminSettingsPage() {
                 required
                 value={supportEmail}
                 onChange={(e) => setSupportEmail(e.target.value)}
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
               />
             </div>
           </div>
         </div>
 
         {/* Marketing & Meta Pixel */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#efe8e1] shadow-xs space-y-5">
-          <div className="pb-3 border-b border-[#efe8e1]">
-            <h2 className="text-base font-bold text-[#201a1c]">Meta Pixel & Ads Tracking</h2>
+        <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-line shadow-xs space-y-5">
+          <div className="pb-3 border-b border-line">
+            <h2 className="text-base font-bold text-ink">Meta Pixel & Ads Tracking</h2>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
               Meta Pixel ID
             </label>
             <input
@@ -231,9 +231,9 @@ export default function AdminSettingsPage() {
               placeholder="e.g. 1234567890123456"
               value={metaPixelId}
               onChange={(e) => setMetaPixelId(e.target.value)}
-              className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm font-mono text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+              className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-mono text-ink focus:outline-none focus:border-brand"
             />
-            <span className="text-[11px] text-[#8c7e83] mt-1 block">
+            <span className="text-[11px] text-muted mt-1 block">
               Leave blank if not running ads yet. When provided, standard browser tracking events will activate.
             </span>
           </div>
@@ -242,7 +242,7 @@ export default function AdminSettingsPage() {
         <button
           type="submit"
           disabled={isSaving || isLoading}
-          className="px-6 py-3 bg-[#b45f77] hover:bg-[#9e4a62] disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+          className="px-6 py-3 bg-brand hover:bg-brand-hover disabled:opacity-50 text-on-primary text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
         >
           {isSaving ? (
             <RefreshCw className="w-4 h-4 animate-spin" />

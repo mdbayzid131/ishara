@@ -1,102 +1,59 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
+import { useAdminList } from '@/lib/use-admin-list';
+import ListPagination from '@/components/admin/ListPagination';
 import { Search, Printer, Eye, RefreshCw, Package } from 'lucide-react';
 import OrderDetailModal, { AdminOrderDetail } from '@/components/admin/OrderDetailModal';
 import OrderInvoiceModal from '@/components/admin/OrderInvoiceModal';
 import { OrderStatus } from '@/models/Order';
 
 export default function AdminOrdersPage() {
-  const [orders, setOrders] = useState<AdminOrderDetail[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<AdminOrderDetail | null>(null);
   const [invoiceOrder, setInvoiceOrder] = useState<AdminOrderDetail | null>(null);
+  const [actionError, setActionError] = useState('');
 
-  const fetchOrders = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const url = statusFilter !== 'all' ? `/api/orders?status=${statusFilter}` : '/api/orders';
-      const res = await fetch(url);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success && data.orders) {
-          setOrders(data.orders);
-        }
-      }
-    } catch (err) {
-      console.error('Failed to load orders:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [statusFilter]);
-
-  useEffect(() => {
-    let isMounted = true;
-    const url = statusFilter !== 'all' ? `/api/orders?status=${statusFilter}` : '/api/orders';
-    fetch(url)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.success && data.orders && data.orders.length > 0 && isMounted) {
-          setOrders(data.orders);
-        }
-      })
-      .catch((err) => console.error('Failed to load orders:', err));
-
-    return () => {
-      isMounted = false;
-    };
-  }, [statusFilter]);
+  const [page, setPage] = useState(1);
+  const listQuery = new URLSearchParams({ limit: '25', page: String(page), q: searchQuery, status: statusFilter });
+  const { data, isLoading, error: listError, refresh: fetchOrders } = useAdminList<{ orders: AdminOrderDetail[]; total: number; page: number; totalPages: number }>('/api/orders?' + listQuery.toString());
+  const orders = listError ? [] : data?.orders || [];
 
   const handleQuickStatusChange = async (orderNumber: string, newStatus: OrderStatus) => {
+    setActionError('');
     try {
       const res = await fetch(`/api/admin/orders/${orderNumber}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
       });
-      if (res.ok) {
-        setOrders((prev) =>
-          prev.map((o) => (o.orderNumber === orderNumber ? { ...o, status: newStatus } : o))
-        );
-      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not update this order.');
+      fetchOrders();
     } catch (err) {
-      console.error(err);
+      setActionError(err instanceof Error ? err.message : 'Could not update this order.');
     }
   };
 
   const handleOrderUpdated = (updated: AdminOrderDetail) => {
-    setOrders((prev) =>
-      prev.map((o) => (o.orderNumber === updated.orderNumber ? updated : o))
-    );
+    fetchOrders();
     if (selectedOrder?.orderNumber === updated.orderNumber) {
       setSelectedOrder(updated);
     }
   };
 
-  const filteredOrders = orders.filter((o) => {
-    if (statusFilter !== 'all' && o.status !== statusFilter) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      return (
-        o.orderNumber.toLowerCase().includes(q) ||
-        o.customer.name.toLowerCase().includes(q) ||
-        o.customer.phone.includes(q)
-      );
-    }
-    return true;
-  });
+  const filteredOrders = orders;
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#201a1c]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">
             Orders & Cash on Delivery Fulfillment
           </h1>
-          <p className="text-xs sm:text-sm text-[#6b5e62] mt-0.5">
+          <p className="text-xs sm:text-sm text-muted mt-0.5">
             Process incoming guest orders, assign courier providers, track parcels, and print COD invoices.
           </p>
         </div>
@@ -104,35 +61,35 @@ export default function AdminOrdersPage() {
         <button
           onClick={fetchOrders}
           disabled={isLoading}
-          className="px-4 py-2.5 bg-white border border-[#efe8e1] hover:bg-[#faf6f2] text-[#201a1c] text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer"
+          className="px-4 py-2.5 bg-surface border border-line hover:bg-page text-ink text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#b45f77]' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-brand-ink' : ''}`} />
           <span>Refresh</span>
         </button>
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-[#efe8e1] shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-surface p-4 rounded-2xl border border-line shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative w-full sm:w-80">
           <input
             type="text"
             placeholder="Search by order #, customer or phone..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-xs text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+            onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
+            className="w-full pl-9 pr-4 py-2.5 bg-page border border-line rounded-xl text-xs text-ink focus:outline-none focus:border-brand"
           />
-          <Search className="w-4 h-4 text-[#8c7e83] absolute left-3 top-3" />
+          <Search className="w-4 h-4 text-muted absolute left-3 top-3" />
         </div>
 
         <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto no-scrollbar">
-          {['all', 'pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'].map((st) => (
+          {['all', 'pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned'].map((st) => (
             <button
               key={st}
-              onClick={() => setStatusFilter(st)}
+              onClick={() => { setStatusFilter(st); setPage(1); }}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize shrink-0 transition-all cursor-pointer ${
                 statusFilter === st
-                  ? 'bg-[#b45f77] text-white shadow-xs'
-                  : 'bg-[#faf6f2] text-[#6b5e62] hover:bg-white border border-[#efe8e1]'
+                  ? 'bg-brand text-on-primary shadow-xs'
+                  : 'bg-page text-muted hover:bg-surface border border-line'
               }`}
             >
               {st}
@@ -141,11 +98,14 @@ export default function AdminOrdersPage() {
         </div>
       </div>
 
+      {listError && <div role="alert" className="p-4 border border-line rounded-xl text-sm">{listError} <button className="text-brand-ink underline ml-2" onClick={fetchOrders}>Retry</button></div>}
+      <ListPagination page={data?.page || 1} totalPages={data?.totalPages || 1} total={data?.total || 0} loading={isLoading} onPage={setPage} />
+      {actionError && <p role="alert" className="text-sm text-brand-ink">{actionError}</p>}
       {/* Orders Table */}
-      <div className="bg-white rounded-3xl border border-[#efe8e1] shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
+      <div className="bg-surface rounded-3xl border border-line shadow-xs overflow-hidden">
+        <div className="overflow-x-auto" aria-busy={isLoading} inert={isLoading}>
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#faf6f2] text-[#8c7e83] uppercase tracking-wider border-b border-[#efe8e1]">
+            <thead className="bg-page text-muted uppercase tracking-wider border-b border-line">
               <tr>
                 <th className="py-4 px-6 font-semibold">Order #</th>
                 <th className="py-4 px-6 font-semibold">Customer & Destination</th>
@@ -156,48 +116,48 @@ export default function AdminOrdersPage() {
                 <th className="py-4 px-6 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#efe8e1] text-[#201a1c]">
+            <tbody className="divide-y divide-line text-ink">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#8c7e83]">
+                  <td colSpan={7} className="py-12 text-center text-muted">
                     <Package className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                    <span>No orders found matching the criteria.</span>
+                    <span>{isLoading ? 'Loading orders…' : listError ? 'Orders could not be loaded.' : 'No orders found matching the criteria.'}</span>
                   </td>
                 </tr>
               ) : (
                 filteredOrders.map((ord) => (
-                  <tr key={ord.orderNumber} className="hover:bg-[#faf6f2]/50 transition-colors">
+                  <tr key={ord.orderNumber} className="hover:bg-page/50 transition-colors">
                     <td className="py-4 px-6">
-                      <span className="font-extrabold text-[#b45f77] block">{ord.orderNumber}</span>
-                      <span className="text-[11px] text-[#8c7e83]">
+                      <span className="font-extrabold text-brand-ink block">{ord.orderNumber}</span>
+                      <span className="text-[11px] text-muted">
                         {new Date(ord.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                       </span>
                     </td>
                     <td className="py-4 px-6 max-w-xs">
                       <span className="font-bold block">{ord.customer.name}</span>
-                      <span className="text-[11px] text-[#8c7e83] block">{ord.customer.phone}</span>
-                      <span className="text-[11px] text-[#6b5e62] line-clamp-1">{ord.customer.address}</span>
+                      <span className="text-[11px] text-muted block">{ord.customer.phone}</span>
+                      <span className="text-[11px] text-muted line-clamp-1">{ord.customer.address}</span>
                     </td>
-                    <td className="py-4 px-6 max-w-xs text-[#6b5e62]">
+                    <td className="py-4 px-6 max-w-xs text-muted">
                       <span className="line-clamp-2">
                         {ord.items.map((i) => `${i.title} (x${i.quantity})`).join(', ')}
                       </span>
                     </td>
-                    <td className="py-4 px-6 font-black text-[#201a1c]">
+                    <td className="py-4 px-6 font-black text-ink">
                       ৳{ord.totalAmount.toLocaleString()} BDT
                     </td>
                     <td className="py-4 px-6">
                       {ord.courier?.trackingCode ? (
                         <div>
-                          <span className="text-[11px] font-bold text-[#201a1c] block">
+                          <span className="text-[11px] font-bold text-ink block">
                             {ord.courier.provider || 'Courier'}
                           </span>
-                          <span className="text-[11px] font-mono text-[#b45f77]">
+                          <span className="text-[11px] font-mono text-brand-ink">
                             {ord.courier.trackingCode}
                           </span>
                         </div>
                       ) : (
-                        <span className="text-[11px] text-[#8c7e83] italic">Unassigned</span>
+                        <span className="text-[11px] text-muted italic">Unassigned</span>
                       )}
                     </td>
                     <td className="py-4 px-6">
@@ -235,14 +195,14 @@ export default function AdminOrdersPage() {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => setSelectedOrder(ord)}
-                          className="p-2 rounded-xl border border-[#efe8e1] hover:text-[#b45f77] hover:bg-[#faf6f2] transition-colors cursor-pointer"
+                          className="p-2 rounded-xl border border-line hover:text-brand-ink hover:bg-page transition-colors cursor-pointer"
                           title="View order details and assign courier"
                         >
                           <Eye className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => setInvoiceOrder(ord)}
-                          className="p-2 rounded-xl border border-[#efe8e1] hover:text-[#b45f77] hover:bg-[#faf6f2] transition-colors cursor-pointer"
+                          className="p-2 rounded-xl border border-line hover:text-brand-ink hover:bg-page transition-colors cursor-pointer"
                           title="Print COD invoice / slip"
                         >
                           <Printer className="w-3.5 h-3.5" />

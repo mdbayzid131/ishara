@@ -29,52 +29,52 @@ export default function WhyIsharaSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="py-12 sm:py-16 bg-white border-t border-[#efe8e1]">
+    <section className="py-12 sm:py-16 bg-surface border-t border-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column: Why Ishara */}
           <div className="lg:col-span-5 space-y-6">
             <div>
-              <span className="text-xs font-bold text-[#b45f77] uppercase tracking-widest">
+              <span className="text-xs font-bold text-brand-ink uppercase tracking-widest">
                 The Ishara Promise
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#201a1c] mt-1">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-ink mt-1">
                 Shopping made simple, every step
               </h2>
             </div>
 
-            <p className="text-sm text-[#6b5e62] leading-relaxed">
+            <p className="text-sm text-muted leading-relaxed">
               We understand online shopping in Bangladesh requires trust, authenticity, and speed. That is why every single Ishara product is individually inspected for flawless craftsmanship before dispatch.
             </p>
 
             <div className="space-y-4 pt-2">
               <div className="flex items-start gap-3">
-                <div className="p-1.5 rounded-full bg-[#fdf5f7] text-[#b45f77] shrink-0 mt-0.5">
+                <div className="p-1.5 rounded-full bg-brand-soft text-brand-ink shrink-0 mt-0.5">
                   <CheckCircle2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#201a1c]">Premium Craftsmanship</h4>
-                  <p className="text-xs text-[#6b5e62] mt-0.5">Custom-designed hardware, high-density stitching, and anti-tarnish jewelry.</p>
+                  <h4 className="text-sm font-bold text-ink">Premium Craftsmanship</h4>
+                  <p className="text-xs text-muted mt-0.5">Custom-designed hardware, high-density stitching, and anti-tarnish jewelry.</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="p-1.5 rounded-full bg-[#fdf5f7] text-[#b45f77] shrink-0 mt-0.5">
+                <div className="p-1.5 rounded-full bg-brand-soft text-brand-ink shrink-0 mt-0.5">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#201a1c]">Zero Advance Risk</h4>
-                  <p className="text-xs text-[#6b5e62] mt-0.5">Pay safely via cash once the courier hands you the parcel.</p>
+                  <h4 className="text-sm font-bold text-ink">Zero Advance Risk</h4>
+                  <p className="text-xs text-muted mt-0.5">Pay safely via cash once the courier hands you the parcel.</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="p-1.5 rounded-full bg-[#fdf5f7] text-[#b45f77] shrink-0 mt-0.5">
+                <div className="p-1.5 rounded-full bg-brand-soft text-brand-ink shrink-0 mt-0.5">
                   <Headphones className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#201a1c]">Dedicated WhatsApp Support</h4>
-                  <p className="text-xs text-[#6b5e62] mt-0.5">Instant human assistance for sizing questions, order updates, and tracking.</p>
+                  <h4 className="text-sm font-bold text-ink">Dedicated WhatsApp Support</h4>
+                  <p className="text-xs text-muted mt-0.5">Instant human assistance for sizing questions, order updates, and tracking.</p>
                 </div>
               </div>
             </div>
@@ -82,7 +82,7 @@ export default function WhyIsharaSection() {
 
           {/* Right Column: Interactive FAQ Accordion */}
           <div className="lg:col-span-7 space-y-3">
-            <h3 className="text-lg font-bold text-[#201a1c] mb-4">
+            <h3 className="text-lg font-bold text-ink mb-4">
               Frequently Asked Questions (FAQ)
             </h3>
 
@@ -91,26 +91,26 @@ export default function WhyIsharaSection() {
               return (
                 <div
                   key={index}
-                  className="border border-[#efe8e1] rounded-2xl overflow-hidden bg-[#faf6f2]/40 transition-all"
+                  className="border border-line rounded-2xl overflow-hidden bg-page/40 transition-all"
                 >
                   <button
                     aria-expanded={isOpen}
                     aria-controls={`faq-answer-${index}`}
                     onClick={() => setOpenIndex(isOpen ? null : index)}
-                    className="w-full py-4 px-5 flex items-center justify-between text-left gap-4 hover:bg-[#faf6f2] transition-colors"
+                    className="w-full py-4 px-5 flex items-center justify-between text-left gap-4 hover:bg-page transition-colors"
                   >
-                    <span className="text-sm font-semibold text-[#201a1c]">
+                    <span className="text-sm font-semibold text-ink">
                       {faq.q}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-[#b45f77] shrink-0 transition-transform duration-200 ${
+                      className={`w-4 h-4 text-brand-ink shrink-0 transition-transform duration-200 ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                     />
                   </button>
 
                   {isOpen && (
-                    <div id={`faq-answer-${index}`} className="px-5 pb-4 pt-1 text-xs sm:text-sm text-[#6b5e62] leading-relaxed border-t border-[#efe8e1]/60">
+                    <div id={`faq-answer-${index}`} className="px-5 pb-4 pt-1 text-xs sm:text-sm text-muted leading-relaxed border-t border-line/60">
                       {faq.a}
                     </div>
                   )}

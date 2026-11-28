@@ -1,4 +1,13 @@
 import mongoose from 'mongoose';
+import { setServers } from 'node:dns';
+import { setServers as setPromiseServers } from 'node:dns/promises';
+
+// Work around Windows/Node resolving Atlas SRV records through localhost DNS.
+if (process.env.NODE_ENV === 'development') {
+  setServers(['8.8.8.8', '1.1.1.1']);
+  // MongoDB uses the promise resolver, which has separate DNS configuration.
+  setPromiseServers(['8.8.8.8', '1.1.1.1']);
+}
 
 const MONGODB_URI = process.env.MONGODB_URI;
 

@@ -15,13 +15,19 @@ export async function GET(req: NextRequest) {
 
     if (db) {
       // 1. Order aggregation metrics
-      const [orderStats, statusCounts, lowStockProducts, recentOrders] = await Promise.all([
+      const lowStockQuery = {
+        status: 'published' as const,
+        $or: [{ totalStock: { $lte: 10 } }, { 'variants.stock': { $lte: 5 } }],
+      };
+      const activeOrder = { $not: [{ $in: ['$status', ['cancelled', 'returned']] }] };
+      const [orderStats, statusCounts, lowStockProducts, lowStockCount, recentOrders] = await Promise.all([
         Order.aggregate([
-          { $match: { status: { $ne: 'cancelled' } } },
           {
             $group: {
               _id: null,
-              totalRevenue: { $sum: '$totalAmount' },
+              totalRevenue: { $sum: { $cond: [{ $and: [activeOrder, { $eq: ['$paymentStatus', 'paid'] }] }, '$totalAmount', 0] } },
+              outstandingAmount: { $sum: { $cond: [{ $and: [activeOrder, { $eq: ['$paymentStatus', 'unpaid'] }] }, '$totalAmount', 0] } },
+              returnedAmount: { $sum: { $cond: [{ $eq: ['$status', 'returned'] }, '$totalAmount', 0] } },
               totalOrders: { $sum: 1 },
             },
           },
@@ -34,12 +40,11 @@ export async function GET(req: NextRequest) {
             },
           },
         ]),
-        Product.find({
-          status: 'published',
-          $or: [{ totalStock: { $lte: 10 } }, { 'variants.stock': { $lte: 5 } }],
-        })
+        Product.find(lowStockQuery)
+          .sort({ totalStock: 1, _id: 1 })
           .limit(10)
           .lean(),
+        Product.countDocuments(lowStockQuery),
         Order.find()
           .sort({ createdAt: -1 })
           .limit(5)
@@ -59,13 +64,15 @@ export async function GET(req: NextRequest) {
         stats: {
           totalRevenue,
           totalOrders,
+          outstandingAmount: orderStats[0]?.outstandingAmount || 0,
+          returnedAmount: orderStats[0]?.returnedAmount || 0,
           pendingOrders: countsMap['pending'] || 0,
           confirmedOrders: countsMap['confirmed'] || 0,
           processingOrders: countsMap['processing'] || 0,
           shippedOrders: countsMap['shipped'] || 0,
           deliveredOrders: countsMap['delivered'] || 0,
           cancelledOrders: countsMap['cancelled'] || 0,
-          lowStockCount: lowStockProducts.length,
+          lowStockCount,
           lowStockItems: lowStockProducts.map((p) => ({
             id: String(p._id),
             title: p.title,

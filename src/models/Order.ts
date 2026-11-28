@@ -69,7 +69,8 @@ export interface IOrder extends Document {
 const OrderItemSchema = new Schema<IOrderItem>(
   {
     productId: { type: String, required: true },
-    variantSku: { type: String, required: true },
+    // Simple products have no variant; order creation validates variant selection.
+    variantSku: { type: String, default: '' },
     title: { type: String, required: true },
     variantName: { type: String },
     price: { type: Number, required: true, min: 0 },

@@ -174,8 +174,7 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  req: NextRequest,
-  context: { params: Promise<{ id: string }> }
+  req: NextRequest
 ) {
   try {
     const token = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
@@ -183,20 +182,9 @@ export async function DELETE(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { id } = await context.params;
-    const db = await connectToDatabase();
-    if (db) {
-      const isObjectId = mongoose.Types.ObjectId.isValid(id);
-      const query = isObjectId ? { _id: id } : { orderNumber: id.toUpperCase() };
-
-      const deleted = await Order.findOneAndDelete(query);
-      if (!deleted) {
-        return NextResponse.json({ error: 'Order not found' }, { status: 404 });
-      }
-      return NextResponse.json({ success: true, message: 'Order removed successfully' });
-    }
-
-    return NextResponse.json({ error: 'Database not connected. Changes were not saved.' }, { status: 503 });
+    // Preserve financial history. Cancellation/return must use the transactional
+    // status workflow above so inventory is restored exactly once.
+    return NextResponse.json({ error: 'Order history cannot be deleted. Use cancellation or return to update the order and restore inventory.' }, { status: 405, headers: { Allow: 'GET, PATCH' } });
   } catch (error) {
     console.error('Admin order DELETE error:', error);
     return NextResponse.json({ error: 'Failed to delete order' }, { status: 500 });

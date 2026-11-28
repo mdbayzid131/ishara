@@ -97,11 +97,12 @@ export async function DELETE(
       const isObjectId = mongoose.Types.ObjectId.isValid(id);
       const query = isObjectId ? { _id: id } : { slug: id };
 
-      const deleted = await Product.findOneAndDelete(query);
-      if (!deleted) {
+      // Retain inventory identity so existing orders can still be returned/cancelled.
+      const archived = await Product.findOneAndUpdate(query, { $set: { status: 'archived' } }, { runValidators: true });
+      if (!archived) {
         return NextResponse.json({ error: 'Product not found' }, { status: 404 });
       }
-      return NextResponse.json({ success: true, message: 'Product deleted successfully' });
+      return NextResponse.json({ success: true, message: 'Product archived. Existing order history and stock records are preserved.' });
     }
 
     return NextResponse.json({ error: 'Database not connected. Changes were not saved.' }, { status: 503 });

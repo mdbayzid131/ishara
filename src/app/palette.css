@@ -1,0 +1,112 @@
+/* Semantic color bindings. Edit theme.css to change colors. */
+body, .studio-home, .reference-page { background: var(--background); color: var(--foreground); }
+.studio-header { background: color-mix(in srgb, var(--theme-background) 96.08%, transparent); }
+.studio-topbar { background: var(--theme-primary-soft); color: var(--theme-muted); border-color: var(--studio-line); }
+.compact-brand, .desktop-nav a, .compact-header .nav-actions > a,
+.nav-actions button, .header-search button { color: var(--foreground); }
+.desktop-nav a:hover, .desktop-nav a.is-active { color: var(--studio-red); }
+.brand-monogram { background: var(--store-primary); color: var(--theme-on-primary); }
+.brand-monogram > span { color: var(--theme-on-primary); }
+.brand-dot, .page-intro h1 > span, .reference-heading h2 span,
+.about-story h2 > span, .saved-heading h2 span, .saved-empty > svg { color: var(--studio-red); }
+.header-search { background: var(--theme-surface); border-color: var(--studio-line); color: var(--studio-muted); }
+.header-search input, .catalog-search input { color: var(--foreground); }
+.studio-mobile-menu a:last-child { color: var(--studio-muted); }
+.nav-actions .nav-bag, .compact-header .nav-actions .nav-bag,
+.nav-saved > span, .product-order-button, .studio-marquee,
+.campaign-side-controls button:last-child, .campaign-dots button[aria-current=true] {
+  background: var(--store-primary); color: var(--theme-on-primary); border-color: var(--store-primary);
+}
+.studio-button { background: var(--store-primary); color: var(--theme-on-primary); border-color: var(--store-primary); font-weight: 650; }
+.studio-button:hover, .product-order-button:hover, .campaign-side-controls button:hover {
+  background: var(--store-primary-hover); border-color: var(--store-primary-hover); color: var(--theme-on-primary);
+}
+.service-strip, .reference-card, .studio-shop aside > div {
+  background: var(--theme-surface); border-color: var(--studio-line);
+}
+.service-icon, .support-icon, .intro-label {
+  background: var(--store-soft); color: var(--studio-red); border-color: var(--theme-primary-border);
+}
+.page-intro { background: linear-gradient(115deg,var(--theme-primary-soft),var(--theme-background)); border-color: var(--studio-line); }
+.page-breadcrumb, .page-intro-copy > p, .about-story p, .reference-card p,
+.about-invitation p, .saved-empty p, .service-item p, .eyebrow,
+.beauty-story-copy > p:not(.eyebrow), .studio-faq-list details p,
+.section-aside, .collection-footnote, .product-meta-line > span,
+.product-price-line del, .product-price-line small, .product-options span:not(.color-swatch),
+.collection-tabs button, .story-signature span { color: var(--studio-muted); }
+.page-breadcrumb > span, .product-title, .collection-tabs button.is-active { color: var(--foreground); }
+.section-heading h2 em, .beauty-story h2 em, .closing-note em,
+.story-signature, .product-price, .support-inline-link { color: var(--studio-red); }
+.support-inline-link { color: var(--studio-red) !important; }
+.text-link { color: var(--studio-red); border-color: var(--theme-primary-border); }
+.text-link:hover { color: var(--store-hover); }
+.product-options span:not(.color-swatch), .catalog-search, .reference-pricing { border-color: var(--studio-line); }
+.product-visual { background: var(--theme-skeleton); }
+.product-save, .product-quickview { background: color-mix(in srgb, var(--theme-background) 94.9%, transparent); color: var(--foreground); border-color: var(--theme-border); }
+.product-save.is-saved, .product-save:hover { background: var(--store-primary); color: var(--theme-on-primary); }
+.rail-controls button { color: var(--studio-red); background: var(--theme-surface); border-color: var(--theme-primary-border); }
+.rail-controls button:hover { color: var(--theme-on-inverse); }
+.support-card a { color: var(--foreground); }
+.support-caption { color: var(--theme-success); }
+.about-invitation { background: linear-gradient(135deg,var(--theme-primary-soft),var(--theme-background)); border-color: var(--studio-line); }
+.about-invitation h2 em { color: var(--studio-red); }
+.story-rule { background: var(--studio-red); }
+.contact-form-card input, .contact-form-card select, .contact-form-card textarea {
+  background: var(--theme-surface); color: var(--foreground); border-color: var(--theme-input-border);
+}
+.contact-form-card :is(input,select,textarea):focus { border-color: var(--studio-red); }
+.contact-form-card label > span { color: var(--studio-red); }
+.studio-shop aside input[type=range] { accent-color: var(--studio-red); }
+.prepared-message { border-color: var(--theme-primary-border); }
+.studio-loading { color: var(--studio-muted); }
+/* Text over photography needs its own light palette. */
+.campaign-hero, .world-card, .product-hover-strip { color: var(--theme-on-inverse); }
+.campaign-description { color: var(--theme-inverse-muted); }
+.campaign-copy .eyebrow { color: var(--theme-inverse-muted); }
+.campaign-controls button { color: var(--theme-on-inverse); }
+.campaign-shade { background: linear-gradient(90deg,color-mix(in srgb, var(--theme-overlay) 74.12%, transparent), color-mix(in srgb, var(--theme-overlay) 25.1%, transparent) 55%, transparent); }
+.studio-footer { background: var(--theme-inverse); color: var(--theme-on-inverse); border-color: var(--theme-inverse-line); }
+.footer-main h3 { color: var(--theme-on-inverse); }
+.footer-main > div > a:not(.text-link), .footer-main > div > span,
+.footer-brand p, .footer-bottom { color: var(--theme-inverse-muted); }
+.footer-main .text-link { color: var(--theme-inverse-accent); border-color: var(--theme-inverse-line); }
+.footer-main .cod-pill { color: var(--theme-inverse-muted); border-color: var(--theme-inverse-line); }
+.footer-bottom { border-color: var(--theme-inverse-line); }
+/* Forms share the same focus color as links and buttons. */
+:is(.storefront-content, [role=dialog]) :is(input,textarea,select):not([type=range]) { border-color: var(--theme-input-border); }
+:is(.storefront-content, [role=dialog]) :is(input,textarea,select):focus { border-color: var(--theme-focus); }
+input::placeholder, textarea::placeholder { color: var(--theme-muted); opacity: 1; }
+:is(input,textarea).bg-inverse::placeholder { color: var(--theme-inverse-muted); }
+:where(a,button,input,textarea,select):focus-visible { outline-color: var(--studio-red); }
+::selection { background: var(--store-primary); color: var(--theme-on-primary); }
+.red-dash, .collection-tabs button.is-active::after, .desktop-nav a::after { background: var(--store-primary); }
+.rail-controls button:hover { background: var(--store-primary); color: var(--theme-on-primary); border-color: var(--store-primary); }
+@media (max-width:640px) {
+  .campaign-shade { background: linear-gradient(0deg,color-mix(in srgb, var(--theme-overlay) 96.08%, transparent) 2%,color-mix(in srgb, var(--theme-overlay) 85.1%, transparent) 29%,color-mix(in srgb, var(--theme-overlay) 16.86%, transparent) 75%); }
+}
+
+/* Let the announcement row scroll away while keeping navigation pinned. */
+.studio-header.compact-header { top: -33px; }
+.compact-header .studio-topbar { height: 33px; min-height: 33px; padding-block: 0; }
+.announcement-window { min-width: 0; }
+.announcement-track, .announcement-group { display: flex; align-items: center; }
+.announcement-group { gap: 12px; white-space: nowrap; }
+.announcement-group > span, .announcement-group > a { display: inline-flex; align-items: center; gap: 8px; }
+.announcement-group svg { flex-shrink: 0; }
+.announcement-copy { display: none; }
+@media (max-width:1023px) {
+  .compact-header .studio-topbar { justify-content: flex-start; padding-inline: 0; overflow: hidden; }
+  .compact-header .studio-topbar .announcement-order { display: none; }
+  .announcement-window { width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .announcement-window::-webkit-scrollbar { display: none; }
+  .announcement-track { width: max-content; animation: announcement-scroll 28s linear infinite; }
+  .announcement-group { flex-shrink: 0; padding-inline: 20px; gap: 18px; font-size: 10px; }
+  .announcement-copy { display: flex; }
+  .announcement-window:hover .announcement-track,
+  .announcement-window:focus-within .announcement-track { animation-play-state: paused; }
+}
+@keyframes announcement-scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion:reduce) {
+  .announcement-track { animation: none; }
+  .announcement-copy { display: none; }
+}

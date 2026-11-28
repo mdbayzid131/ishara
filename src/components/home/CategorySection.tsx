@@ -6,20 +6,20 @@ import type { Category } from '@/types';
 
 export default function CategorySection({ categories }: { categories: Category[] }) {
   return (
-    <section className="py-4 sm:py-6 bg-[#faf6f2]">
+    <section className="py-4 sm:py-6 bg-page">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-4">
           <div>
-            <span className="text-xs font-bold text-[#b45f77] uppercase tracking-widest">
+            <span className="text-xs font-bold text-brand-ink uppercase tracking-widest">
               Curated Collections
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#201a1c] mt-1">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-ink mt-1">
               Shop by Category
             </h2>
           </div>
           <Link
             href="/shop"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#b45f77] hover:text-[#9e4a62] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-ink hover:text-brand-ink transition-colors"
           >
             <span>View All Categories</span>
             <ArrowRight className="w-4 h-4" />
@@ -31,7 +31,7 @@ export default function CategorySection({ categories }: { categories: Category[]
             <Link
               key={cat.id}
               href={`/shop?category=${cat.slug}`}
-              className="group relative aspect-square rounded-2xl overflow-hidden shadow-xs border border-[#efe8e1] bg-white flex flex-col justify-end p-4 card-hover"
+              className="group relative aspect-square rounded-2xl overflow-hidden shadow-xs border border-line bg-surface flex flex-col justify-end p-4 card-hover"
             >
               <Image
                 src={cat.image}
@@ -42,7 +42,7 @@ export default function CategorySection({ categories }: { categories: Category[]
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent group-hover:from-black/90 transition-colors" />
 
-              <div className="relative z-10 text-white space-y-1">
+              <div className="relative z-10 text-on-inverse space-y-1">
                 <span className="text-[10px] uppercase tracking-wider text-rose-200 font-medium">
                   {cat.itemCount ? `${cat.itemCount} items` : 'Explore collection'}
                 </span>

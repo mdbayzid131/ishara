@@ -191,13 +191,13 @@ export default function NewProductPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/products"
-            className="p-2 bg-white rounded-xl border border-[#efe8e1] hover:bg-[#faf6f2] transition-colors text-[#201a1c]"
+            className="p-2 bg-surface rounded-xl border border-line hover:bg-page transition-colors text-ink"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
-            <h1 className="text-2xl font-extrabold text-[#201a1c]">Add New Product</h1>
-            <p className="text-xs text-[#6b5e62]">Create a new listing in Ishara’s catalog</p>
+            <h1 className="text-2xl font-extrabold text-ink">Add New Product</h1>
+            <p className="text-xs text-muted">Create a new listing in Ishara’s catalog</p>
           </div>
         </div>
       </div>
@@ -218,14 +218,14 @@ export default function NewProductPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Details */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#efe8e1] shadow-xs space-y-5">
-          <h2 className="text-base font-bold text-[#201a1c] border-b border-[#efe8e1] pb-3">
+        <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-line shadow-xs space-y-5">
+          <h2 className="text-base font-bold text-ink border-b border-line pb-3">
             Product Essentials
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 Product Title *
               </label>
               <input
@@ -234,12 +234,12 @@ export default function NewProductPage() {
                 value={title}
                 onChange={(e) => handleTitleChange(e.target.value)}
                 placeholder="e.g. Royal Rose Gold Crystal Handbag"
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 URL Slug *
               </label>
               <input
@@ -248,12 +248,12 @@ export default function NewProductPage() {
                 value={slug}
                 onChange={(e) => setSlug(e.target.value.toLowerCase())}
                 placeholder="royal-rose-gold-crystal-handbag"
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm font-mono text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-mono text-ink focus:outline-none focus:border-brand"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 Product SKU
               </label>
               <input
@@ -261,18 +261,18 @@ export default function NewProductPage() {
                 value={sku}
                 onChange={(e) => setSku(e.target.value)}
                 placeholder="ISH-HB-001"
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm font-mono text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-mono text-ink focus:outline-none focus:border-brand"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 Category *
               </label>
               <select
                 value={categorySlug}
                 onChange={(e) => setCategorySlug(e.target.value)}
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm font-medium text-[#201a1c] focus:outline-none focus:border-[#b45f77] cursor-pointer"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-medium text-ink focus:outline-none focus:border-brand cursor-pointer"
               >
                 {DEFAULT_CATEGORIES.map((c) => (
                   <option key={c.slug} value={c.slug}>
@@ -283,13 +283,13 @@ export default function NewProductPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 Catalog Status
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as 'draft' | 'published' | 'archived')}
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm font-medium text-[#201a1c] focus:outline-none focus:border-[#b45f77] cursor-pointer"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-medium text-ink focus:outline-none focus:border-brand cursor-pointer"
               >
                 <option value="published">Published (Live in Store)</option>
                 <option value="draft">Draft (Hidden)</option>
@@ -300,14 +300,14 @@ export default function NewProductPage() {
         </div>
 
         {/* Pricing & Stock */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#efe8e1] shadow-xs space-y-5">
-          <h2 className="text-base font-bold text-[#201a1c] border-b border-[#efe8e1] pb-3">
+        <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-line shadow-xs space-y-5">
+          <h2 className="text-base font-bold text-ink border-b border-line pb-3">
             Pricing & Inventory
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 Regular Price (BDT) *
               </label>
               <input
@@ -317,12 +317,12 @@ export default function NewProductPage() {
                 value={basePrice}
                 onChange={(e) => setBasePrice(e.target.value === '' ? '' : Number(e.target.value))}
                 placeholder="2450"
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm font-bold text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-bold text-ink focus:outline-none focus:border-brand"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 Compare-at Price (BDT)
               </label>
               <input
@@ -333,12 +333,12 @@ export default function NewProductPage() {
                   setCompareAtPrice(e.target.value === '' ? '' : Number(e.target.value))
                 }
                 placeholder="3200"
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 Stock Quantity (Units)
               </label>
               <input
@@ -347,10 +347,10 @@ export default function NewProductPage() {
                 disabled={hasVariants}
                 value={totalStock}
                 onChange={(e) => setTotalStock(Number(e.target.value))}
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm font-bold text-[#201a1c] focus:outline-none focus:border-[#b45f77] disabled:opacity-50"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-bold text-ink focus:outline-none focus:border-brand disabled:opacity-50"
               />
               {hasVariants && (
-                <p className="text-[11px] text-[#8c7e83] mt-1">
+                <p className="text-[11px] text-muted mt-1">
                   Computed automatically from variant stocks.
                 </p>
               )}
@@ -359,7 +359,7 @@ export default function NewProductPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div>
-              <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                 Promotional Badge
               </label>
               <input
@@ -367,7 +367,7 @@ export default function NewProductPage() {
                 value={badge}
                 onChange={(e) => setBadge(e.target.value)}
                 placeholder="e.g. Bestseller, New Arrival, 20% Off"
-                className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
               />
             </div>
 
@@ -377,9 +377,9 @@ export default function NewProductPage() {
                 id="isFeatured"
                 checked={isFeatured}
                 onChange={(e) => setIsFeatured(e.target.checked)}
-                className="w-4 h-4 accent-[#b45f77] cursor-pointer"
+                className="w-4 h-4 accent-brand cursor-pointer"
               />
-              <label htmlFor="isFeatured" className="text-xs font-bold text-[#201a1c] cursor-pointer">
+              <label htmlFor="isFeatured" className="text-xs font-bold text-ink cursor-pointer">
                 Show as Featured on Public Homepage
               </label>
             </div>
@@ -387,11 +387,11 @@ export default function NewProductPage() {
         </div>
 
         {/* Product Images */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#efe8e1] shadow-xs space-y-5">
-          <div className="flex items-center justify-between border-b border-[#efe8e1] pb-3">
+        <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-line shadow-xs space-y-5">
+          <div className="flex items-center justify-between border-b border-line pb-3">
             <div>
-              <h2 className="text-base font-bold text-[#201a1c]">Product Gallery Images</h2>
-              <p className="text-xs text-[#8c7e83]">Provide high quality image URLs</p>
+              <h2 className="text-base font-bold text-ink">Product Gallery Images</h2>
+              <p className="text-xs text-muted">Provide high quality image URLs</p>
             </div>
           </div>
 
@@ -401,12 +401,12 @@ export default function NewProductPage() {
               value={newImageUrl}
               onChange={(e) => setNewImageUrl(e.target.value)}
               placeholder="https://images.unsplash.com/photo-..."
-              className="flex-1 px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-xs text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+              className="flex-1 px-4 py-2.5 bg-page border border-line rounded-xl text-xs text-ink focus:outline-none focus:border-brand"
             />
             <button
               type="button"
               onClick={handleAddImage}
-              className="px-4 py-2.5 bg-[#b45f77] text-white text-xs font-bold rounded-xl hover:bg-[#9e4a62] transition-colors"
+              className="px-4 py-2.5 bg-brand text-on-primary text-xs font-bold rounded-xl hover:bg-brand-hover transition-colors"
             >
               Add URL
             </button>
@@ -416,7 +416,7 @@ export default function NewProductPage() {
             {imageUrls.map((url, idx) => (
               <div
                 key={idx}
-                className="relative aspect-square rounded-2xl overflow-hidden border border-[#efe8e1] bg-[#faf6f2] group"
+                className="relative aspect-square rounded-2xl overflow-hidden border border-line bg-page group"
               >
                 <Image
                   src={url}
@@ -428,7 +428,7 @@ export default function NewProductPage() {
                 <button
                   type="button"
                   onClick={() => handleRemoveImage(idx)}
-                  className="absolute top-2 right-2 p-1.5 bg-rose-600 text-white rounded-lg opacity-90 hover:opacity-100 transition-opacity"
+                  className="absolute top-2 right-2 p-1.5 bg-brand text-on-primary rounded-lg opacity-90 hover:opacity-100 transition-opacity"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -438,20 +438,20 @@ export default function NewProductPage() {
         </div>
 
         {/* Variants Section */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#efe8e1] shadow-xs space-y-5">
-          <div className="flex items-center justify-between border-b border-[#efe8e1] pb-3">
+        <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-line shadow-xs space-y-5">
+          <div className="flex items-center justify-between border-b border-line pb-3">
             <div>
-              <h2 className="text-base font-bold text-[#201a1c]">Product Variants (Colors / Sizes)</h2>
-              <p className="text-xs text-[#8c7e83]">Enable if this product comes in different options</p>
+              <h2 className="text-base font-bold text-ink">Product Variants (Colors / Sizes)</h2>
+              <p className="text-xs text-muted">Enable if this product comes in different options</p>
             </div>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={hasVariants}
                 onChange={(e) => setHasVariants(e.target.checked)}
-                className="w-4 h-4 accent-[#b45f77]"
+                className="w-4 h-4 accent-brand"
               />
-              <span className="text-xs font-bold text-[#201a1c]">Has Variants</span>
+              <span className="text-xs font-bold text-ink">Has Variants</span>
             </label>
           </div>
 
@@ -460,10 +460,10 @@ export default function NewProductPage() {
               {variants.map((v, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-2xl bg-[#faf6f2] border border-[#efe8e1] grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+                  className="p-4 rounded-2xl bg-page border border-line grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
                 >
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-[#6b5e62] mb-1">
+                    <label className="block text-[10px] font-bold uppercase text-muted mb-1">
                       Variant Name
                     </label>
                     <input
@@ -471,11 +471,11 @@ export default function NewProductPage() {
                       value={v.name}
                       onChange={(e) => handleVariantChange(idx, 'name', e.target.value)}
                       placeholder="e.g. Blush Pink"
-                      className="w-full px-3 py-2 bg-white border border-[#efe8e1] rounded-lg text-xs"
+                      className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-[#6b5e62] mb-1">
+                    <label className="block text-[10px] font-bold uppercase text-muted mb-1">
                       SKU
                     </label>
                     <input
@@ -483,11 +483,11 @@ export default function NewProductPage() {
                       value={v.sku}
                       onChange={(e) => handleVariantChange(idx, 'sku', e.target.value)}
                       placeholder="SKU-PINK"
-                      className="w-full px-3 py-2 bg-white border border-[#efe8e1] rounded-lg text-xs font-mono"
+                      className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-[#6b5e62] mb-1">
+                    <label className="block text-[10px] font-bold uppercase text-muted mb-1">
                       Stock
                     </label>
                     <input
@@ -497,12 +497,12 @@ export default function NewProductPage() {
                       onChange={(e) =>
                         handleVariantChange(idx, 'stock', Number(e.target.value))
                       }
-                      className="w-full px-3 py-2 bg-white border border-[#efe8e1] rounded-lg text-xs"
+                      className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs"
                     />
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="flex-1">
-                      <label className="block text-[10px] font-bold uppercase text-[#6b5e62] mb-1">
+                      <label className="block text-[10px] font-bold uppercase text-muted mb-1">
                         Price (BDT)
                       </label>
                       <input
@@ -512,7 +512,7 @@ export default function NewProductPage() {
                         onChange={(e) =>
                           handleVariantChange(idx, 'price', Number(e.target.value))
                         }
-                        className="w-full px-3 py-2 bg-white border border-[#efe8e1] rounded-lg text-xs"
+                        className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs"
                       />
                     </div>
                     <button
@@ -529,7 +529,7 @@ export default function NewProductPage() {
               <button
                 type="button"
                 onClick={handleAddVariant}
-                className="px-4 py-2.5 bg-white border border-[#efe8e1] hover:bg-[#faf6f2] text-xs font-bold text-[#b45f77] rounded-xl flex items-center gap-1.5 transition-colors"
+                className="px-4 py-2.5 bg-surface border border-line hover:bg-page text-xs font-bold text-brand-ink rounded-xl flex items-center gap-1.5 transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Variant Option</span>
@@ -539,13 +539,13 @@ export default function NewProductPage() {
         </div>
 
         {/* Descriptions */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#efe8e1] shadow-xs space-y-5">
-          <h2 className="text-base font-bold text-[#201a1c] border-b border-[#efe8e1] pb-3">
+        <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-line shadow-xs space-y-5">
+          <h2 className="text-base font-bold text-ink border-b border-line pb-3">
             Description & Highlights
           </h2>
 
           <div>
-            <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
               Short Summary
             </label>
             <input
@@ -553,12 +553,12 @@ export default function NewProductPage() {
               value={shortDescription}
               onChange={(e) => setShortDescription(e.target.value)}
               placeholder="Brief tagline shown on mobile cards"
-              className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+              className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
               Full Product Description
             </label>
             <textarea
@@ -566,7 +566,7 @@ export default function NewProductPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe materials, dimensions, care instructions, and authenticity details..."
-              className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+              className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
             />
           </div>
         </div>
@@ -575,14 +575,14 @@ export default function NewProductPage() {
         <div className="flex items-center justify-end gap-3 pt-4">
           <Link
             href="/admin/products"
-            className="px-6 py-3 border border-[#efe8e1] bg-white hover:bg-[#faf6f2] text-[#201a1c] text-xs font-bold rounded-xl transition-colors"
+            className="px-6 py-3 border border-line bg-surface hover:bg-page text-ink text-xs font-bold rounded-xl transition-colors"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-8 py-3 bg-[#b45f77] hover:bg-[#9e4a62] disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+            className="px-8 py-3 bg-brand hover:bg-brand-hover disabled:opacity-50 text-on-primary text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
           >
             <Save className="w-4 h-4" />
             <span>{isSubmitting ? 'Saving Product...' : 'Publish Product to Store'}</span>

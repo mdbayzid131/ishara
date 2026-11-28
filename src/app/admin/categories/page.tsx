@@ -167,10 +167,10 @@ export default function AdminCategoriesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#201a1c]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-ink">
             Category Management
           </h1>
-          <p className="text-xs sm:text-sm text-[#6b5e62] mt-0.5">
+          <p className="text-xs sm:text-sm text-muted mt-0.5">
             Organize catalog groupings, navigation hierarchy, and promotional covers.
           </p>
         </div>
@@ -179,14 +179,14 @@ export default function AdminCategoriesPage() {
           <button
             onClick={fetchCategories}
             disabled={isLoading}
-            className="p-2.5 bg-white border border-[#efe8e1] rounded-xl text-[#201a1c] hover:bg-[#faf6f2] transition-colors"
+            className="p-2.5 bg-surface border border-line rounded-xl text-ink hover:bg-page transition-colors"
             title="Refresh categories"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#b45f77]' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-brand-ink' : ''}`} />
           </button>
           <button
             onClick={openAddModal}
-            className="px-4 py-2.5 bg-[#b45f77] text-white text-xs font-bold rounded-xl hover:bg-[#9e4a62] transition-colors shadow-xs flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2.5 bg-brand text-on-primary text-xs font-bold rounded-xl hover:bg-brand-hover transition-colors shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add New Category</span>
@@ -215,9 +215,9 @@ export default function AdminCategoriesPage() {
         {categories.map((cat) => (
           <div
             key={cat._id || cat.id || cat.slug}
-            className="bg-white rounded-3xl border border-[#efe8e1] shadow-xs overflow-hidden flex flex-col justify-between"
+            className="bg-surface rounded-3xl border border-line shadow-xs overflow-hidden flex flex-col justify-between"
           >
-            <div className="relative aspect-video bg-[#faf6f2]">
+            <div className="relative aspect-video bg-page">
               <Image
                 src={cat.image || 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80'}
                 alt={cat.name}
@@ -229,26 +229,26 @@ export default function AdminCategoriesPage() {
 
             <div className="p-5 space-y-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#b45f77]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-ink">
                   Slug: /{cat.slug}
                 </span>
-                <h3 className="text-base font-bold text-[#201a1c]">{cat.name}</h3>
-                <p className="text-xs text-[#6b5e62] mt-1 line-clamp-2">{cat.description}</p>
+                <h3 className="text-base font-bold text-ink">{cat.name}</h3>
+                <p className="text-xs text-muted mt-1 line-clamp-2">{cat.description}</p>
               </div>
 
-              <div className="pt-3 border-t border-[#efe8e1] flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#8c7e83]">{cat.itemCount ?? 0} Products</span>
+              <div className="pt-3 border-t border-line flex items-center justify-between text-xs">
+                <span className="font-semibold text-muted">{cat.itemCount ?? 0} Products</span>
                 <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => openEditModal(cat)}
-                    className="p-1.5 rounded-lg border border-[#efe8e1] hover:text-[#b45f77] hover:bg-[#faf6f2] transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg border border-line hover:text-brand-ink hover:bg-page transition-colors cursor-pointer"
                     title="Edit Category"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => handleDeleteCategory(cat)}
-                    className="p-1.5 rounded-lg border border-[#efe8e1] hover:text-red-500 hover:bg-rose-50 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg border border-line hover:text-red-500 hover:bg-rose-50 transition-colors cursor-pointer"
                     title="Delete Category"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -262,20 +262,20 @@ export default function AdminCategoriesPage() {
 
       {/* Add / Edit Category Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-[#efe8e1]">
-            <div className="p-5 bg-[#faf6f2] border-b border-[#efe8e1] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-line">
+            <div className="p-5 bg-page border-b border-line flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-[#201a1c]">
+                <h3 className="text-base font-bold text-ink">
                   {editingCategory ? 'Edit Category' : 'Create New Category'}
                 </h3>
-                <p className="text-xs text-[#6b5e62]">
+                <p className="text-xs text-muted">
                   {editingCategory ? `Updating ${editingCategory.name}` : 'Add collection to catalog'}
                 </p>
               </div>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="p-2 text-[#8c7e83] hover:text-[#201a1c] rounded-xl hover:bg-white"
+                className="p-2 text-muted hover:text-ink rounded-xl hover:bg-surface"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -283,7 +283,7 @@ export default function AdminCategoriesPage() {
 
             <form onSubmit={handleSaveCategory} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                   Category Name *
                 </label>
                 <input
@@ -292,12 +292,12 @@ export default function AdminCategoriesPage() {
                   value={formName}
                   onChange={(e) => handleNameChange(e.target.value)}
                   placeholder="e.g. Designer Clutches"
-                  className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                  className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                   URL Slug *
                 </label>
                 <input
@@ -306,12 +306,12 @@ export default function AdminCategoriesPage() {
                   value={formSlug}
                   onChange={(e) => setFormSlug(e.target.value.toLowerCase())}
                   placeholder="designer-clutches"
-                  className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm font-mono text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                  className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-mono text-ink focus:outline-none focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                   Cover Image URL
                 </label>
                 <input
@@ -319,12 +319,12 @@ export default function AdminCategoriesPage() {
                   value={formImage}
                   onChange={(e) => setFormImage(e.target.value)}
                   placeholder="https://images.unsplash.com/photo-..."
-                  className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                  className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#201a1c] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                   Description
                 </label>
                 <textarea
@@ -332,7 +332,7 @@ export default function AdminCategoriesPage() {
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
                   placeholder="Brief description for category banner..."
-                  className="w-full px-4 py-2.5 bg-[#faf6f2] border border-[#efe8e1] rounded-xl text-sm text-[#201a1c] focus:outline-none focus:border-[#b45f77]"
+                  className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
                 />
               </div>
 
@@ -340,14 +340,14 @@ export default function AdminCategoriesPage() {
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-5 py-2.5 text-xs font-bold text-[#6b5e62] border border-[#efe8e1] rounded-xl hover:bg-[#faf6f2]"
+                  className="px-5 py-2.5 text-xs font-bold text-muted border border-line rounded-xl hover:bg-page"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-6 py-2.5 bg-[#b45f77] hover:bg-[#9e4a62] text-white text-xs font-bold rounded-xl transition-all shadow-md disabled:opacity-50"
+                  className="px-6 py-2.5 bg-brand hover:bg-brand-hover text-on-primary text-xs font-bold rounded-xl transition-all shadow-md disabled:opacity-50"
                 >
                   {isSubmitting ? 'Saving...' : editingCategory ? 'Save Changes' : 'Create Category'}
                 </button>

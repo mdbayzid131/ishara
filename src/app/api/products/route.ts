@@ -5,6 +5,7 @@ import { Product } from '@/models/Product';
 import { PRODUCTS } from '@/data/mockProducts';
 import { STUDIO_PRODUCTS } from '@/data/studioCollection';
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
+import { parseProductQuery, productFilter, productSort, paginateProducts } from '@/lib/product-query';
 
 const createProductSchema = z.object({
   title: z.string().min(2),
@@ -39,56 +40,27 @@ const createProductSchema = z.object({
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const category = searchParams.get('category');
-    const q = searchParams.get('q');
-    const sort = searchParams.get('sort') || 'featured';
-    const limit = Math.min(100, Math.max(1, Number(searchParams.get('limit')) || 50));
-
+    const parsed = parseProductQuery(searchParams);
+    if (!parsed.success) return NextResponse.json({ error: 'Invalid catalog filters', details: parsed.error.flatten() }, { status: 400 });
+    const query = parsed.data;
     const db = await connectToDatabase();
-
     if (db) {
       const adminToken = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
-      const includeUnpublished = searchParams.get('includeUnpublished') === '1' && adminToken && verifyAdminToken(adminToken);
-      const filter: Record<string, unknown> = includeUnpublished ? {} : { status: 'published' };
-      if (category && category !== 'all') {
-        filter.categorySlug = category;
-      }
-      if (q) {
-        const literalQuery = q.slice(0, 200).replace(/[.*+?^${}()|[\]\\]/g, (character) => `\\${character}`);
-        filter.$or = [
-          { title: { $regex: literalQuery, $options: 'i' } },
-          { description: { $regex: literalQuery, $options: 'i' } },
-        ];
-      }
-
-      let sortOptions: Record<string, 1 | -1> = { createdAt: -1 };
-      if (sort === 'price-asc') sortOptions = { basePrice: 1 };
-      if (sort === 'price-desc') sortOptions = { basePrice: -1 };
-      if (sort === 'bestseller') sortOptions = { salesCount: -1 };
-
-      const products = await Product.find(filter)
-        .sort(sortOptions)
-        .limit(limit)
-        .lean();
-
-      return NextResponse.json({ success: true, count: products.length, products: products.map((product) => ({ ...product, id: String(product._id), variants: product.variants.map((variant) => ({ ...variant, id: variant.sku })) })) });
+      const includeUnpublished = Boolean(searchParams.get('includeUnpublished') === '1' && adminToken && verifyAdminToken(adminToken));
+      const visibility = includeUnpublished ? {} : { status: 'published' as const };
+      const filter = productFilter(query, includeUnpublished);
+      const [total, catalogTotal, highest] = await Promise.all([
+        Product.countDocuments(filter), Product.countDocuments(visibility),
+        Product.findOne(visibility).sort({ basePrice: -1 }).select('basePrice').lean(),
+      ]);
+      const totalPages = Math.max(1, Math.ceil(total / query.limit));
+      const page = Math.min(query.page, totalPages);
+      const products = await Product.find(filter).sort(productSort(query.sort)).skip((page - 1) * query.limit).limit(query.limit).lean();
+      return NextResponse.json({ success: true, count: products.length, total, page, totalPages, limit: query.limit, catalogTotal, priceCeiling: Math.max(10000, Math.ceil((highest?.basePrice || 0) / 1000) * 1000), products: products.map((product) => ({ ...product, id: String(product._id), variants: product.variants.map((variant) => ({ ...variant, id: variant.sku })) })) });
     }
-
-    // Fallback to in-memory catalog
-    let list = [...STUDIO_PRODUCTS, ...PRODUCTS];
-    if (category && category !== 'all') {
-      list = list.filter((p) => p.categorySlug === category);
-    }
-    if (q) {
-      const query = q.toLowerCase();
-      list = list.filter(
-        (p) =>
-          p.title.toLowerCase().includes(query) ||
-          p.description.toLowerCase().includes(query)
-      );
-    }
-
-    return NextResponse.json({ success: true, count: list.length, products: list });
+    const catalog = [...STUDIO_PRODUCTS, ...PRODUCTS];
+    const result = paginateProducts(catalog, query);
+    return NextResponse.json({ success: true, ...result, count: result.products.length, limit: query.limit, catalogTotal: catalog.length, priceCeiling: Math.max(10000, ...catalog.map((product) => Math.ceil(product.basePrice / 1000) * 1000)) });
   } catch (error) {
     console.error('Products GET error:', error);
     return NextResponse.json(

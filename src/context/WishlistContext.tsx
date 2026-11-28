@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import type { Product } from '@/types';
 import { useHydrated } from '@/lib/use-hydrated';
 
-const WishlistContext = createContext<{ items: Product[]; toggle: (product: Product) => void }>({ items: [], toggle: () => {} });
+const WishlistContext = createContext<{ items: Product[]; isLoading: boolean; toggle: (product: Product) => void }>({ items: [], isLoading: true, toggle: () => {} });
 const key = 'ishara_saved_products_v1';
 
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
@@ -21,11 +21,11 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   }, []);
   useEffect(() => { if (ready) { try { localStorage.setItem(key, JSON.stringify(items)); } catch {} } }, [items, ready]);
   function toggle(product: Product) { setItems((items) => items.some((item) => item.slug === product.slug) ? items.filter((item) => item.slug !== product.slug) : [...items, product]); }
-  return <WishlistContext.Provider value={{ items, toggle }}>{children}</WishlistContext.Provider>;
+  return <WishlistContext.Provider value={{ items, isLoading: !ready, toggle }}>{children}</WishlistContext.Provider>;
 }
 
 export function useWishlist() {
   const context = useContext(WishlistContext);
   const hydrated = useHydrated();
-  return hydrated ? context : { ...context, items: [] };
+  return hydrated ? context : { ...context, items: [], isLoading: true };
 }

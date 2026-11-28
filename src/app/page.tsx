@@ -7,7 +7,7 @@ import CampaignHero from '@/components/home/CampaignHero';
 import CollectionRail from '@/components/home/CollectionRail';
 import ProductCard from '@/components/product/ProductCard';
 import { getHomeCatalog } from '@/lib/catalog';
-import { STUDIO_PRODUCTS } from '@/data/studioCollection';
+import { selectHomeCollections } from '@/lib/home-collections';
 
 const worlds = [
   { name: 'The dress edit', label: 'DRESS FOR YOURSELF', image: '/images/editorial/ivory-dress.webp', href: '/shop?category=dresses', className: 'world-dress' },
@@ -18,8 +18,7 @@ const worlds = [
 async function HomeContent() {
   await connection();
   const { products } = await getHomeCatalog();
-  const studio = STUDIO_PRODUCTS.map((concept) => products.find((product) => product.slug === concept.slug)).filter((product) => product !== undefined);
-  const collection = studio.length ? studio : products.slice(0, 6);
+  const { collection, secondary, previewOnly, secondaryPreview } = selectHomeCollections(products);
   return <div className="studio-home">
     <div className="hero-frame"><CampaignHero /></div>
     <section className="service-strip studio-section" aria-label="Shopping with Ishara">{[
@@ -33,13 +32,13 @@ async function HomeContent() {
       <div className="worlds-grid">{worlds.map((world, index) => <Link className={`world-card ${world.className}`} href={world.href} key={world.name}><Image src={world.image} alt={world.name} fill sizes="(max-width: 640px) 82vw, 33vw" className="world-image" /><div className="world-shade" /><span className="world-index">0{index + 1}</span><div className="world-caption"><div><span>{world.label}</span><h3>{world.name}</h3></div><span className="world-arrow"><ArrowUpRight size={22} /></span></div></Link>)}</div>
     </section>
 
-    <CollectionRail products={collection} />
+    {collection.length > 0 && <CollectionRail products={collection} previewOnly={previewOnly} />}
 
     <div className="studio-marquee" aria-label="Wear your mood. Own your moment. Made for you."><div className="marquee-track">{[0, 1, 2, 3].map((index) => <span key={index} aria-hidden={index > 0}>WEAR YOUR MOOD <Sparkle /> OWN YOUR MOMENT <Sparkle /> MADE FOR YOU <Sparkle /></span>)}</div></div>
 
     <section className="beauty-story studio-section"><div className="beauty-story-image"><Image src="/images/editorial/beauty-campaign.webp" alt="Original Ishara beauty campaign: lipstick, serum and beauty essentials styled on sculptural stone" fill sizes="(max-width: 768px) 100vw, 60vw" /><span className="image-credit">ISHARA STUDIO / BEAUTY NOTES, 01</span></div><div className="beauty-story-copy"><p className="eyebrow"><span className="red-dash" />LESS ROUTINE. MORE RITUAL.</p><h2>Little things.<br /><em>Beautiful feeling.</em></h2><p>A favourite shade. A quiet moment. A little something that feels entirely like you. Meet our first beauty concepts, imagined in the Ishara studio.</p><Link className="studio-button" href="/shop?category=beauty">Meet your beauty edit <ArrowUpRight size={17} /></Link><div className="story-signature">The everyday, elevated.<span>— ISHARA</span></div></div></section>
 
-    <section className="studio-section new-edit"><div className="section-heading"><div><p className="eyebrow"><span className="red-dash" />CONSIDERED. CURATED. YOURS.</p><h2>The studio <em>selection.</em></h2></div><span className="section-aside">A first look at our fashion & beauty direction.</span></div><div className="studio-product-grid">{collection.slice().reverse().slice(0, 4).map((product) => <ProductCard key={product.id} product={product} />)}</div></section>
+    {secondary.length > 0 && <section className="studio-section new-edit"><div className="section-heading"><div><p className="eyebrow"><span className="red-dash" />{secondaryPreview ? 'A LOOK AHEAD' : 'MORE TO DISCOVER'}</p><h2>{secondaryPreview ? <>The studio <em>preview.</em></> : <>More to <em>love.</em></>}</h2></div><span className="section-aside">{secondaryPreview ? 'Concept previews — not available to order.' : 'Available pieces from the Ishara collection.'}</span></div><div className="studio-product-grid">{secondary.map((product) => <ProductCard key={product.id} product={product} />)}</div></section>}
 
     <section className="studio-section closing-note"><span className="eyebrow">THE ISHARA WAY</span><h2>Good style doesn’t shout.<br />It feels like <em>you.</em></h2><Link href="/about" className="text-link">Get to know Ishara <ArrowRight size={17} /></Link></section>
     <section className="studio-section studio-faq"><div><p className="eyebrow"><span className="red-dash" />A LITTLE HELP</p><h2>Before you <em>fall in love.</em></h2></div><div className="studio-faq-list">{[

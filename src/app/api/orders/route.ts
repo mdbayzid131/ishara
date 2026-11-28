@@ -276,24 +276,30 @@ export async function GET(req: NextRequest) {
     }
 
     const { searchParams } = new URL(req.url);
-    const status = searchParams.get('status');
-    const limit = parseInt(searchParams.get('limit') || '50', 10);
-
+    const parsed = z.object({
+      status: z.enum(['all', 'pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned']).default('all'),
+      q: z.string().trim().max(200).default(''),
+      page: z.coerce.number().int().min(1).max(1000000).default(1),
+      limit: z.coerce.number().int().min(1).max(100).default(50),
+    }).safeParse(Object.fromEntries(searchParams));
+    if (!parsed.success) return NextResponse.json({ error: 'Invalid order filters' }, { status: 400 });
+    const { status, q, page: requestedPage, limit } = parsed.data;
     const db = await connectToDatabase();
-    if (!db) {
-      return NextResponse.json({ success: true, count: 0, orders: [] });
-    }
-
+    if (!db) return NextResponse.json({ error: 'Database not connected. Orders are unavailable.' }, { status: 503 });
     const filter: Record<string, unknown> = {};
-    if (status && status !== 'all') {
-      filter.status = status;
+    if (status !== 'all') filter.status = status;
+    if (q) {
+      const literal = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.$or = ['orderNumber', 'customer.name', 'customer.phone'].map((field) => ({ [field]: { $regex: literal, $options: 'i' } }));
     }
-
-    const orders = await Order.find(filter).sort({ createdAt: -1 }).limit(limit).lean();
+    const total = await Order.countDocuments(filter);
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const page = Math.min(requestedPage, totalPages);
+    const orders = await Order.find(filter).sort({ createdAt: -1, _id: 1 }).skip((page - 1) * limit).limit(limit).lean();
 
     return NextResponse.json({
       success: true,
-      count: orders.length,
+      count: orders.length, total, page, totalPages, limit,
       orders,
     });
   } catch (error) {
