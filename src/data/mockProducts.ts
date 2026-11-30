@@ -112,7 +112,6 @@ export const PRODUCTS: Product[] = [
     compareAtPrice: 1650,
     images: [
       'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1611591475871-331046eb3030?auto=format&fit=crop&w=900&q=80',
     ],
     hasVariants: true,
     variants: [
@@ -206,7 +205,6 @@ export const PRODUCTS: Product[] = [
     compareAtPrice: 3200,
     images: [
       'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1512290900672-1f48624ec7f0?auto=format&fit=crop&w=900&q=80',
     ],
     hasVariants: true,
     variants: [

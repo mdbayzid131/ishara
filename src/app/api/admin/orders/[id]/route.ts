@@ -101,7 +101,9 @@ export async function PATCH(
         newTimelineEvents.push({
           status: status as OrderStatus,
           timestamp: new Date(),
-          note: adminNote || `Order status updated from ${existingOrder.status} to ${status}.`,
+          note: adminNote
+            ? `Order status updated from ${existingOrder.status} to ${status}. Note: ${adminNote}`
+            : `Order status updated from ${existingOrder.status} to ${status}.`,
           actor: admin.name || 'Admin',
         });
       } else if (adminNote) {
@@ -114,24 +116,71 @@ export async function PATCH(
       }
 
       if (courier) {
-        updateData.courier = {
-          provider: courier.provider !== undefined ? courier.provider : (existingOrder.courier?.provider || ''),
-          trackingCode: courier.trackingCode !== undefined ? courier.trackingCode : (existingOrder.courier?.trackingCode || ''),
-          consignmentId: courier.consignmentId !== undefined ? courier.consignmentId : (existingOrder.courier?.consignmentId || ''),
-          notes: courier.notes !== undefined ? courier.notes : (existingOrder.courier?.notes || ''),
-        };
+        const nextProvider =
+          courier.provider !== undefined ? courier.provider : (existingOrder.courier?.provider || '');
+        const nextTracking =
+          courier.trackingCode !== undefined
+            ? courier.trackingCode
+            : (existingOrder.courier?.trackingCode || '');
+        const nextConsignment =
+          courier.consignmentId !== undefined
+            ? courier.consignmentId
+            : (existingOrder.courier?.consignmentId || '');
+        const nextNotes =
+          courier.notes !== undefined ? courier.notes : (existingOrder.courier?.notes || '');
 
-        if (courier.trackingCode && courier.trackingCode !== existingOrder.courier?.trackingCode) {
-          newTimelineEvents.push({
-            status: existingOrder.status,
-            timestamp: new Date(),
-            note: `Assigned courier tracking code: ${courier.provider || 'Courier'} - ${courier.trackingCode}`,
-            actor: admin.name || 'Admin',
-          });
+        const courierChanged =
+          nextProvider !== (existingOrder.courier?.provider || '') ||
+          nextTracking !== (existingOrder.courier?.trackingCode || '') ||
+          nextConsignment !== (existingOrder.courier?.consignmentId || '') ||
+          nextNotes !== (existingOrder.courier?.notes || '');
+
+        if (courierChanged) {
+          updateData.courier = {
+            provider: nextProvider,
+            trackingCode: nextTracking,
+            consignmentId: nextConsignment,
+            notes: nextNotes,
+          };
+
+          if (
+            nextTracking &&
+            (nextTracking !== existingOrder.courier?.trackingCode ||
+              nextProvider !== existingOrder.courier?.provider)
+          ) {
+            newTimelineEvents.push({
+              status: (status || existingOrder.status) as OrderStatus,
+              timestamp: new Date(),
+              note: `Assigned courier tracking code: ${nextProvider || 'Courier'} - ${nextTracking}`,
+              actor: admin.name || 'Admin',
+            });
+          } else if (
+            nextProvider &&
+            nextProvider !== 'Manual' &&
+            nextProvider !== existingOrder.courier?.provider
+          ) {
+            newTimelineEvents.push({
+              status: (status || existingOrder.status) as OrderStatus,
+              timestamp: new Date(),
+              note: `Assigned courier partner: ${nextProvider}`,
+              actor: admin.name || 'Admin',
+            });
+          }
         }
       }
 
-      const updateQuery: Record<string, unknown> = { $set: updateData };
+      if (Object.keys(updateData).length === 0 && newTimelineEvents.length === 0) {
+        return NextResponse.json({
+          success: true,
+          message: 'No changes detected',
+          order: existingOrder.toObject(),
+        });
+      }
+
+      const updateQuery: Record<string, unknown> = {};
+      if (Object.keys(updateData).length > 0) {
+        updateQuery.$set = updateData;
+      }
       if (newTimelineEvents.length > 0) {
         updateQuery.$push = { timeline: { $each: newTimelineEvents } };
       }

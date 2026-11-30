@@ -54,3 +54,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
   .marquee-track { animation: none !important; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+@media print {
+  @page { size: auto; margin: 12mm; }
+  body { background: var(--theme-surface) !important; overflow: visible !important; }
+}

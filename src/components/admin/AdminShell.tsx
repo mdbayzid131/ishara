@@ -19,10 +19,18 @@ import {
   Loader2,
 } from 'lucide-react';
 
-export default function AdminShell({ children }: { children: React.ReactNode }) {
+export default function AdminShell({
+  children,
+  initialAuthenticated = false,
+}: {
+  children: React.ReactNode;
+  initialAuthenticated?: boolean;
+}) {
   const pathname = usePathname();
   const router = useRouter();
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(
+    initialAuthenticated ? true : null
+  );
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const isLoginPage = pathname === '/admin/login';
@@ -78,6 +86,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             src="/images/ishara-logo.png"
             alt="Ishara Admin"
             fill
+            loading="eager"
             sizes="160px"
             className="object-contain brightness-125"
           />
@@ -116,12 +125,13 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   return (
     <div className="min-h-screen bg-page flex flex-col md:flex-row">
       {/* Mobile Header Bar */}
-      <div className="md:hidden bg-inverse border-b border-inverse-line px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+      <div className="md:hidden print:hidden bg-inverse border-b border-inverse-line px-4 py-3 flex items-center justify-between sticky top-0 z-40">
         <div className="relative w-28 h-8">
           <Image
             src="/images/ishara-logo.png"
             alt="Ishara Admin"
             fill
+            loading="eager"
             sizes="112px"
             className="object-contain brightness-125"
           />
@@ -139,7 +149,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       <aside
         className={`${
           isMobileMenuOpen ? 'block' : 'hidden'
-        } md:flex w-full md:w-64 bg-inverse text-on-inverse flex-col justify-between shrink-0 border-r border-inverse-line z-30 md:sticky md:top-0 md:h-screen`}
+        } md:flex print:hidden w-full md:w-64 bg-inverse text-on-inverse flex-col justify-between shrink-0 border-r border-inverse-line z-30 md:sticky md:top-0 md:h-screen`}
       >
         <div className="overflow-y-auto">
           {/* Brand header */}
@@ -149,6 +159,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 src="/images/ishara-logo.png"
                 alt="Ishara Backoffice"
                 fill
+                loading="eager"
                 sizes="144px"
                 className="object-contain brightness-125"
               />
@@ -209,7 +220,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       </aside>
 
       {/* Main Content Workspace */}
-      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-10 overflow-y-auto">
+      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-10 overflow-y-auto print:p-0 print:overflow-visible">
         {children}
       </main>
     </div>

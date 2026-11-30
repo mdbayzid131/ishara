@@ -12,9 +12,15 @@ import {
   Save,
   AlertCircle,
   FileText,
+  History,
 } from 'lucide-react';
 import type { OrderStatus } from '@/models/Order';
-import { canTransitionOrder } from '@/lib/order-status';
+import {
+  ORDER_STATUS_LIST,
+  ORDER_STATUS_META,
+  canTransitionOrder,
+  getNextOrderStatuses,
+} from '@/lib/order-status';
 
 export interface AdminOrderDetailItem {
   productId: string;
@@ -33,6 +39,7 @@ export interface AdminOrderDetail {
   createdAt: string;
   status: OrderStatus;
   paymentMethod: string;
+  promoCode?: string;
   customer: {
     name: string;
     phone: string;
@@ -75,6 +82,12 @@ const COURIER_PROVIDERS = [
   'Manual / In-House Delivery',
 ];
 
+function normalizeCourierProvider(provider?: string, trackingCode?: string): string {
+  if (!provider || (provider === 'Manual' && !trackingCode)) return '';
+  if (provider === 'Manual') return 'Manual / In-House Delivery';
+  return provider;
+}
+
 export default function OrderDetailModal({
   order,
   onClose,
@@ -82,7 +95,9 @@ export default function OrderDetailModal({
   onOpenInvoice,
 }: OrderDetailModalProps) {
   const [currentStatus, setCurrentStatus] = useState<OrderStatus>(order?.status || 'pending');
-  const [courierProvider, setCourierProvider] = useState(order?.courier?.provider || 'Steadfast Courier');
+  const [courierProvider, setCourierProvider] = useState(() =>
+    normalizeCourierProvider(order?.courier?.provider, order?.courier?.trackingCode)
+  );
   const [trackingCode, setTrackingCode] = useState(order?.courier?.trackingCode || '');
   const [adminNote, setAdminNote] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -91,23 +106,53 @@ export default function OrderDetailModal({
 
   if (!order) return null;
 
+  const allowedNext = getNextOrderStatuses(order.status);
+  const isTerminalStatus = allowedNext.length === 0;
+  const initialProvider = normalizeCourierProvider(order.courier?.provider, order.courier?.trackingCode);
+  const initialTracking = (order.courier?.trackingCode || '').trim();
+  const hasChanges =
+    currentStatus !== order.status ||
+    courierProvider !== initialProvider ||
+    trackingCode.trim() !== initialTracking ||
+    adminNote.trim().length > 0;
+
+  const latestEvent =
+    order.timeline && order.timeline.length > 0
+      ? order.timeline[order.timeline.length - 1]
+      : null;
+
+  const statusMeta = ORDER_STATUS_META[currentStatus] || ORDER_STATUS_META.pending;
+
   const handleSave = async () => {
+    if (!hasChanges) return;
     setIsSaving(true);
     setSaveSuccess(false);
     setSaveError('');
 
     try {
+      const payload: {
+        status?: OrderStatus;
+        courier?: { provider: string; trackingCode: string };
+        adminNote?: string;
+      } = {};
+
+      if (currentStatus !== order.status) {
+        payload.status = currentStatus;
+      }
+      if (courierProvider !== initialProvider || trackingCode.trim() !== initialTracking) {
+        payload.courier = {
+          provider: courierProvider,
+          trackingCode: trackingCode.trim(),
+        };
+      }
+      if (adminNote.trim()) {
+        payload.adminNote = adminNote.trim();
+      }
+
       const res = await fetch(`/api/admin/orders/${order.orderNumber}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          status: currentStatus,
-          courier: {
-            provider: courierProvider,
-            trackingCode: trackingCode.trim(),
-          },
-          adminNote: adminNote.trim() || undefined,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -123,6 +168,11 @@ export default function OrderDetailModal({
       setIsSaving(false);
 
       if (data.order) {
+        setCurrentStatus(data.order.status || currentStatus);
+        setCourierProvider(
+          normalizeCourierProvider(data.order.courier?.provider, data.order.courier?.trackingCode)
+        );
+        setTrackingCode(data.order.courier?.trackingCode || '');
         onOrderUpdated(data.order);
       }
       setTimeout(() => setSaveSuccess(false), 3000);
@@ -134,7 +184,7 @@ export default function OrderDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
       <div className="bg-surface w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden border border-line flex flex-col max-h-[92vh]">
         {/* Modal Header */}
         <div className="p-5 bg-page border-b border-line flex items-center justify-between">
@@ -146,19 +196,9 @@ export default function OrderDetailModal({
               <div className="flex items-center gap-2">
                 <h3 className="text-lg font-black text-ink">{order.orderNumber}</h3>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
-                    currentStatus === 'pending'
-                      ? 'bg-amber-100 text-amber-800'
-                      : currentStatus === 'confirmed'
-                      ? 'bg-blue-100 text-blue-800'
-                      : currentStatus === 'shipped'
-                      ? 'bg-purple-100 text-purple-800'
-                      : currentStatus === 'delivered'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-rose-100 text-rose-800'
-                  }`}
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${statusMeta.badgeClass}`}
                 >
-                  {currentStatus}
+                  {statusMeta.label}
                 </span>
               </div>
               <p className="text-[11px] text-muted">
@@ -213,17 +253,21 @@ export default function OrderDetailModal({
                 </label>
                 <select
                   value={currentStatus}
+                  disabled={isTerminalStatus}
                   onChange={(e) => setCurrentStatus(e.target.value as OrderStatus)}
-                  className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-semibold text-ink focus:outline-none focus:border-brand"
+                  className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-semibold text-ink focus:outline-none focus:border-brand disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <option disabled={!canTransitionOrder(order.status, 'pending')} value="pending">Pending (Awaiting Verification)</option>
-                  <option disabled={!canTransitionOrder(order.status, 'confirmed')} value="confirmed">Confirmed (Verified with Customer)</option>
-                  <option disabled={!canTransitionOrder(order.status, 'processing')} value="processing">Processing & Packaging</option>
-                  <option disabled={!canTransitionOrder(order.status, 'shipped')} value="shipped">Shipped (Handed to Courier)</option>
-                  <option disabled={!canTransitionOrder(order.status, 'delivered')} value="delivered">Delivered (Payment Collected)</option>
-                  <option disabled={!canTransitionOrder(order.status, 'cancelled')} value="cancelled">Cancelled</option>
-                  <option disabled={!canTransitionOrder(order.status, 'returned')} value="returned">Returned</option>
+                  {ORDER_STATUS_LIST.map((st) => (
+                    <option key={st} value={st} disabled={!canTransitionOrder(order.status, st)}>
+                      {ORDER_STATUS_META[st].detailLabel}
+                    </option>
+                  ))}
                 </select>
+                <p className="text-[10px] text-muted mt-1">
+                  {isTerminalStatus
+                    ? `Final status (${ORDER_STATUS_META[order.status].label}) — stock restored; status locked.`
+                    : `Allowed next steps: ${allowedNext.map((st) => ORDER_STATUS_META[st].label).join(', ')}`}
+                </p>
               </div>
 
               {/* Courier Provider */}
@@ -236,6 +280,7 @@ export default function OrderDetailModal({
                   onChange={(e) => setCourierProvider(e.target.value)}
                   className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs font-semibold text-ink focus:outline-none focus:border-brand"
                 >
+                  <option value="">Not Assigned Yet</option>
                   {COURIER_PROVIDERS.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -259,10 +304,19 @@ export default function OrderDetailModal({
               </div>
             </div>
 
+            {currentStatus !== order.status && (currentStatus === 'cancelled' || currentStatus === 'returned') && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  Saving as <strong>{ORDER_STATUS_META[currentStatus].label}</strong> will automatically return item stock to inventory and lock further status changes.
+                </span>
+              </div>
+            )}
+
             {/* Admin Internal Note */}
-            <div>
-              <label className="text-[11px] font-bold text-ink block mb-1">
-                Add Audit Log / Internal Admin Note (Optional)
+            <div className="space-y-2">
+              <label className="text-[11px] font-bold text-ink block">
+                Internal Team Note (Optional — Admin Only)
               </label>
               <input
                 type="text"
@@ -271,14 +325,31 @@ export default function OrderDetailModal({
                 onChange={(e) => setAdminNote(e.target.value)}
                 className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-brand"
               />
+              {latestEvent && (
+                <div className="flex items-start justify-between gap-3 bg-surface border border-line rounded-xl px-3 py-2 text-[11px]">
+                  <div className="flex items-start gap-2 min-w-0">
+                    <History className="w-3.5 h-3.5 text-brand-ink shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <span className="font-bold text-ink">Latest update ({latestEvent.actor}): </span>
+                      <span className="text-muted break-words">{latestEvent.note}</span>
+                    </div>
+                  </div>
+                  <span className="text-[10px] text-muted shrink-0">
+                    {new Date(latestEvent.timestamp).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                  </span>
+                </div>
+              )}
             </div>
 
-            <div className="flex justify-end pt-1">
+            <div className="flex items-center justify-between pt-1">
+              <span className="text-[11px] text-muted">
+                Saved notes stay private inside Order History below (never shown to customers).
+              </span>
               <button
                 type="button"
                 onClick={handleSave}
-                disabled={isSaving}
-                className="px-5 py-2.5 bg-brand hover:bg-brand-hover disabled:opacity-60 text-on-primary text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+                disabled={isSaving || !hasChanges}
+                className="px-5 py-2.5 bg-brand hover:bg-brand-hover disabled:opacity-50 text-on-primary text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs shrink-0"
               >
                 <Save className="w-4 h-4" />
                 <span>{isSaving ? 'Saving Changes...' : 'Save Updates'}</span>
@@ -328,6 +399,12 @@ export default function OrderDetailModal({
                     {order.deliveryFee === 0 ? 'FREE' : `৳${order.deliveryFee.toLocaleString()}`}
                   </span>
                 </div>
+                {order.discount > 0 && (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>Discount{order.promoCode ? ` (${order.promoCode})` : ''}:</span>
+                    <span className="font-semibold">-৳{order.discount.toLocaleString()}</span>
+                  </div>
+                )}
                 <div className="pt-2 border-t border-line flex justify-between text-sm font-extrabold text-ink">
                   <span>Total Due at Doorstep:</span>
                   <span className="text-brand-ink">৳{order.totalAmount.toLocaleString()} BDT</span>
@@ -393,18 +470,20 @@ export default function OrderDetailModal({
           {order.timeline && order.timeline.length > 0 && (
             <div className="space-y-3 pt-2">
               <span className="text-xs font-bold uppercase tracking-wider text-ink block">
-                Order Activity & Audit Trail
+                Order History & Notes ({order.timeline.length})
               </span>
               <div className="bg-page p-4 rounded-2xl border border-line space-y-3">
-                {order.timeline.map((event, idx) => (
+                {[...order.timeline].reverse().map((event, idx) => (
                   <div key={idx} className="flex items-start gap-3 text-xs">
                     <div className="w-2 h-2 rounded-full bg-brand mt-1.5 shrink-0" />
                     <div className="flex-1">
-                      <div className="flex items-center justify-between text-[11px] text-muted">
-                        <span className="font-bold text-ink uppercase">{event.status} ({event.actor})</span>
-                        <span>{new Date(event.timestamp).toLocaleString()}</span>
+                      <div className="flex items-center justify-between text-[11px] text-muted gap-2">
+                        <span className="font-bold text-ink uppercase">
+                          {event.status} · {event.actor}
+                        </span>
+                        <span>{new Date(event.timestamp).toLocaleString('en-GB')}</span>
                       </div>
-                      <p className="text-muted mt-0.5">{event.note}</p>
+                      <p className="text-ink mt-0.5">{event.note}</p>
                     </div>
                   </div>
                 ))}

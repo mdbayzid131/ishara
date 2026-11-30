@@ -233,32 +233,55 @@ function TrackOrderContent() {
                 </p>
               )}
 
-              <div className="relative pl-6 space-y-8 border-l-2 border-line">
+              <div>
                 {steps.map((step, idx) => {
                   const state = getStepStatus(step.key, result.status);
                   const event = result.timeline?.find((e) => e.status === step.key);
+                  const isLast = idx === steps.length - 1;
                   return (
-                    <div key={idx} className="relative">
-                      <div
-                        className={`absolute -left-[31px] top-0 w-6 h-6 rounded-full flex items-center justify-center text-xs transition-colors ${
-                          state === 'completed'
-                            ? 'bg-brand text-on-primary'
-                            : state === 'current'
-                            ? 'bg-brand text-on-primary ring-4 ring-brand/20'
-                            : 'bg-subtle text-muted border border-line'
-                        }`}
-                      >
-                        {state === 'completed' ? '✓' : idx + 1}
+                    <div key={step.key} className="flex gap-4">
+                      <div className="flex flex-col items-center shrink-0">
+                        <div
+                          className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+                            state === 'completed'
+                              ? 'bg-brand text-on-primary shadow-xs'
+                              : state === 'current'
+                              ? 'bg-brand text-on-primary ring-4 ring-brand/20 shadow-xs'
+                              : 'bg-subtle text-muted border-2 border-line'
+                          }`}
+                        >
+                          {state === 'completed' ? '✓' : idx + 1}
+                        </div>
+                        {!isLast && (
+                          <div
+                            className={`w-0.5 flex-1 min-h-7 my-1.5 rounded-full transition-colors ${
+                              state === 'completed' ? 'bg-brand' : 'bg-line'
+                            }`}
+                          />
+                        )}
                       </div>
 
-                      <div>
-                        <h5 className={`text-xs sm:text-sm font-bold ${state === 'upcoming' ? 'text-muted' : 'text-ink'}`}>
-                          {step.title}
-                        </h5>
-                        <p className="text-[11px] text-muted mt-0.5">{step.desc}</p>
+                      <div className={isLast ? 'pt-1 pb-1' : 'pt-1 pb-6'}>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h5 className={`text-xs sm:text-sm font-bold ${state === 'upcoming' ? 'text-muted' : 'text-ink'}`}>
+                            {step.title}
+                          </h5>
+                          {state === 'current' && (
+                            <span className="px-2 py-0.5 rounded-full bg-brand-soft text-brand-ink text-[10px] font-bold uppercase tracking-wider">
+                              Current
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted mt-0.5">{step.desc}</p>
                         {event && (
-                          <p className="text-[10px] text-brand-ink mt-0.5">
-                            {new Date(event.timestamp).toLocaleString('en-GB')}
+                          <p className="text-[11px] font-medium text-brand-ink mt-1">
+                            {new Date(event.timestamp).toLocaleString('en-GB', {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
                           </p>
                         )}
                       </div>

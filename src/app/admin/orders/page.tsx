@@ -3,16 +3,39 @@
 import React, { useState } from 'react';
 import { useAdminList } from '@/lib/use-admin-list';
 import ListPagination from '@/components/admin/ListPagination';
-import { Search, Printer, Eye, RefreshCw, Package, Download } from 'lucide-react';
+import {
+  Search,
+  Printer,
+  Eye,
+  RefreshCw,
+  Package,
+  Download,
+  ArrowRight,
+  AlertTriangle,
+  X,
+} from 'lucide-react';
 import OrderDetailModal, { AdminOrderDetail } from '@/components/admin/OrderDetailModal';
 import OrderInvoiceModal from '@/components/admin/OrderInvoiceModal';
 import { OrderStatus } from '@/models/Order';
+import {
+  ORDER_STATUS_LIST,
+  ORDER_STATUS_META,
+  canTransitionOrder,
+  getNextOrderStatuses,
+} from '@/lib/order-status';
 
 export default function AdminOrdersPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<AdminOrderDetail | null>(null);
   const [invoiceOrder, setInvoiceOrder] = useState<AdminOrderDetail | null>(null);
+  const [pendingStatusChange, setPendingStatusChange] = useState<{
+    order: AdminOrderDetail;
+    nextStatus: OrderStatus;
+  } | null>(null);
+  const [statusNote, setStatusNote] = useState('');
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [modalError, setModalError] = useState('');
   const [actionError, setActionError] = useState('');
 
   const [page, setPage] = useState(1);
@@ -20,19 +43,39 @@ export default function AdminOrdersPage() {
   const { data, isLoading, error: listError, refresh: fetchOrders } = useAdminList<{ orders: AdminOrderDetail[]; total: number; page: number; totalPages: number }>('/api/orders?' + listQuery.toString());
   const orders = listError ? [] : data?.orders || [];
 
-  const handleQuickStatusChange = async (orderNumber: string, newStatus: OrderStatus) => {
+  const handleRequestStatusChange = (order: AdminOrderDetail, newStatus: OrderStatus) => {
+    if (newStatus === order.status || !canTransitionOrder(order.status, newStatus)) return;
+    setActionError('');
+    setModalError('');
+    setStatusNote('');
+    setPendingStatusChange({ order, nextStatus: newStatus });
+  };
+
+  const handleConfirmStatusChange = async () => {
+    if (!pendingStatusChange) return;
+    setIsUpdatingStatus(true);
+    setModalError('');
     setActionError('');
     try {
-      const res = await fetch(`/api/admin/orders/${orderNumber}`, {
+      const res = await fetch(`/api/admin/orders/${pendingStatusChange.order.orderNumber}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus }),
+        body: JSON.stringify({
+          status: pendingStatusChange.nextStatus,
+          adminNote: statusNote.trim() || undefined,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not update this order.');
+      setPendingStatusChange(null);
+      setStatusNote('');
       fetchOrders();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Could not update this order.');
+      const msg = err instanceof Error ? err.message : 'Could not update this order.';
+      setModalError(msg);
+      setActionError(msg);
+    } finally {
+      setIsUpdatingStatus(false);
     }
   };
 
@@ -76,7 +119,8 @@ export default function AdminOrdersPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <>
+      <div className="space-y-6 print:hidden">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
@@ -190,46 +234,57 @@ export default function AdminOrdersPage() {
                       {ord.courier?.trackingCode ? (
                         <div>
                           <span className="text-[11px] font-bold text-ink block">
-                            {ord.courier.provider || 'Courier'}
+                            {ord.courier.provider && ord.courier.provider !== 'Manual'
+                              ? ord.courier.provider
+                              : 'Manual Courier'}
                           </span>
                           <span className="text-[11px] font-mono text-brand-ink">
                             {ord.courier.trackingCode}
                           </span>
+                        </div>
+                      ) : ord.courier?.provider && ord.courier.provider !== 'Manual' ? (
+                        <div>
+                          <span className="text-[11px] font-bold text-ink block">
+                            {ord.courier.provider}
+                          </span>
+                          <span className="text-[11px] text-muted italic">Awaiting tracking #</span>
                         </div>
                       ) : (
                         <span className="text-[11px] text-muted italic">Unassigned</span>
                       )}
                     </td>
                     <td className="py-4 px-6">
-                      <select
-                        value={ord.status}
-                        onChange={(e) =>
-                          handleQuickStatusChange(ord.orderNumber, e.target.value as OrderStatus)
-                        }
-                        className={`text-xs py-1.5 px-3 rounded-xl font-bold uppercase tracking-wider border focus:outline-none cursor-pointer ${
-                          ord.status === 'pending'
-                            ? 'bg-amber-50 text-amber-800 border-amber-200'
-                            : ord.status === 'confirmed'
-                            ? 'bg-blue-50 text-blue-800 border-blue-200'
-                            : ord.status === 'processing'
-                            ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
-                            : ord.status === 'shipped'
-                            ? 'bg-purple-50 text-purple-800 border-purple-200'
-                            : ord.status === 'delivered'
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : ord.status === 'returned'
-                            ? 'bg-orange-50 text-orange-800 border-orange-200'
-                            : 'bg-rose-50 text-rose-800 border-rose-200'
-                        }`}
-                      >
-                        <option value="pending">Pending</option>
-                        <option value="confirmed">Confirmed</option>
-                        <option value="processing">Processing</option>
-                        <option value="shipped">Shipped</option>
-                        <option value="delivered">Delivered</option>
-                        <option value="cancelled">Cancelled</option>
-                        <option value="returned">Returned</option>
-                      </select>
+                      {(() => {
+                        const isTerminal = getNextOrderStatuses(ord.status).length === 0;
+                        const statusMeta = ORDER_STATUS_META[ord.status] || ORDER_STATUS_META.pending;
+                        return (
+                          <select
+                            value={ord.status}
+                            disabled={isTerminal}
+                            title={
+                              isTerminal
+                                ? 'Final status — stock restored, no further transitions allowed'
+                                : 'Select next order status'
+                            }
+                            onChange={(e) =>
+                              handleRequestStatusChange(ord, e.target.value as OrderStatus)
+                            }
+                            className={`text-xs py-1.5 px-3 rounded-xl font-bold uppercase tracking-wider border focus:outline-none ${
+                              isTerminal ? 'cursor-not-allowed opacity-85' : 'cursor-pointer'
+                            } ${statusMeta.badgeClass}`}
+                          >
+                            {ORDER_STATUS_LIST.map((st) => (
+                              <option
+                                key={st}
+                                value={st}
+                                disabled={!canTransitionOrder(ord.status, st)}
+                              >
+                                {ORDER_STATUS_META[st].label}
+                              </option>
+                            ))}
+                          </select>
+                        );
+                      })()}
                     </td>
                     <td className="py-4 px-6 text-right">
                       <div className="flex items-center justify-end gap-1.5">
@@ -257,9 +312,115 @@ export default function AdminOrdersPage() {
         </div>
       </div>
 
+      </div>
+
+      {/* Status Change Confirmation Popup */}
+      {pendingStatusChange && (
+        <div className="fixed inset-0 z-50 bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
+          <div className="bg-surface w-full max-w-md rounded-3xl shadow-2xl border border-line overflow-hidden">
+            <div className="p-5 bg-page border-b border-line flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-extrabold text-ink">Confirm Status Change</h3>
+                <p className="text-xs text-muted mt-0.5">
+                  {pendingStatusChange.order.orderNumber} · {pendingStatusChange.order.customer.name}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={isUpdatingStatus}
+                onClick={() => setPendingStatusChange(null)}
+                className="p-1.5 text-muted hover:text-ink rounded-xl transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="flex items-center justify-center gap-3 py-2 bg-page rounded-2xl border border-line">
+                <span
+                  className={`px-3 py-1 rounded-xl text-xs font-bold uppercase tracking-wider border ${
+                    ORDER_STATUS_META[pendingStatusChange.order.status].badgeClass
+                  }`}
+                >
+                  {ORDER_STATUS_META[pendingStatusChange.order.status].label}
+                </span>
+                <ArrowRight className="w-4 h-4 text-muted" />
+                <span
+                  className={`px-3 py-1 rounded-xl text-xs font-bold uppercase tracking-wider border ${
+                    ORDER_STATUS_META[pendingStatusChange.nextStatus].badgeClass
+                  }`}
+                >
+                  {ORDER_STATUS_META[pendingStatusChange.nextStatus].label}
+                </span>
+              </div>
+
+              {(pendingStatusChange.nextStatus === 'cancelled' ||
+                pendingStatusChange.nextStatus === 'returned') && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    This will automatically return the ordered item stock back to inventory and lock the order from further status changes.
+                  </span>
+                </div>
+              )}
+
+              {pendingStatusChange.nextStatus === 'delivered' && (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">
+                  Marking as <strong>Delivered</strong> records the Cash on Delivery payment (৳
+                  {pendingStatusChange.order.totalAmount.toLocaleString()} BDT) as Paid.
+                </div>
+              )}
+
+              {(pendingStatusChange.nextStatus === 'cancelled' ||
+                pendingStatusChange.nextStatus === 'returned') && (
+                <div>
+                  <label className="text-[11px] font-bold text-ink block mb-1">
+                    Reason for {ORDER_STATUS_META[pendingStatusChange.nextStatus].label} (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Customer unreachable / cancelled on phone"
+                    value={statusNote}
+                    onChange={(e) => setStatusNote(e.target.value)}
+                    className="w-full bg-page border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-brand"
+                  />
+                </div>
+              )}
+
+              {modalError && (
+                <p role="alert" className="text-xs font-semibold text-red-700">
+                  {modalError}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={isUpdatingStatus}
+                  onClick={() => setPendingStatusChange(null)}
+                  className="px-4 py-2 bg-page hover:bg-subtle border border-line text-ink text-xs font-bold rounded-xl transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isUpdatingStatus}
+                  onClick={handleConfirmStatusChange}
+                  className="px-4 py-2 bg-brand hover:bg-brand-hover text-on-primary text-xs font-bold rounded-xl transition-colors shadow-xs"
+                >
+                  {isUpdatingStatus ? 'Updating...' : 'Confirm Change'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Order Detail Modal */}
       {selectedOrder && (
         <OrderDetailModal
+          key={selectedOrder.orderNumber}
           order={selectedOrder}
           onClose={() => setSelectedOrder(null)}
           onOrderUpdated={handleOrderUpdated}
@@ -277,6 +438,6 @@ export default function AdminOrdersPage() {
           onClose={() => setInvoiceOrder(null)}
         />
       )}
-    </div>
+    </>
   );
 }

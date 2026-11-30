@@ -4,6 +4,8 @@ import React from 'react';
 import Image from 'next/image';
 import { X, Printer, Phone, MapPin, Calendar, CheckSquare } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
+import { ORDER_STATUS_META } from '@/lib/order-status';
+import type { OrderStatus } from '@/models/Order';
 
 interface InvoiceOrderItem {
   title: string;
@@ -17,8 +19,9 @@ interface InvoiceOrderItem {
 interface InvoiceOrder {
   orderNumber: string;
   createdAt: string;
-  status: string;
+  status: OrderStatus;
   paymentMethod: string;
+  promoCode?: string;
   customer: {
     name: string;
     phone: string;
@@ -47,14 +50,23 @@ export default function OrderInvoiceModal({ order, onClose }: OrderInvoiceModalP
   const { settings } = useStore();
   if (!order) return null;
 
+  const statusMeta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.pending;
+  const courierLabel = order.courier?.trackingCode
+    ? order.courier.provider && order.courier.provider !== 'Manual'
+      ? order.courier.provider
+      : 'Manual / In-House Delivery'
+    : order.courier?.provider && order.courier.provider !== 'Manual'
+    ? order.courier.provider
+    : 'Not Assigned Yet';
+
   const handlePrint = () => {
     window.print();
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4 print:static print:inset-auto print:bg-transparent print:backdrop-blur-none print:p-0 print:block">
       {/* Container */}
-      <div className="bg-surface w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden border border-line flex flex-col max-h-[92vh]">
+      <div className="bg-surface w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden border border-line flex flex-col max-h-[92vh] print:max-w-none print:w-full print:max-h-none print:rounded-none print:shadow-none print:border-0 print:overflow-visible print:block">
         {/* Modal Controls Header (Hidden in Print) */}
         <div className="p-4 bg-page border-b border-line flex items-center justify-between print:hidden">
           <span className="text-xs font-bold text-brand-ink uppercase tracking-wider">
@@ -79,31 +91,38 @@ export default function OrderInvoiceModal({ order, onClose }: OrderInvoiceModalP
         </div>
 
         {/* Printable Area */}
-        <div id="printable-invoice" className="p-8 sm:p-10 overflow-y-auto space-y-8 text-ink bg-surface print:p-0">
+        <div id="printable-invoice" className="p-8 sm:p-10 overflow-y-auto space-y-8 text-ink bg-surface print:p-0 print:overflow-visible print:space-y-6">
           {/* Header */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-line pb-6 gap-4">
             <div>
               <div className="relative w-36 h-10 mb-1">
                 <Image
                   src="/images/ishara-logo.png"
-                  alt="Ishara Luxury"
+                  alt={settings.storeName || 'Ishara Luxury'}
                   fill
+                  loading="eager"
                   sizes="144px"
                   className="object-contain"
                 />
               </div>
               <p className="text-[11px] text-muted">
-                Refined Luxury & Handcrafted Accessories
+                {settings.storeName || 'Ishara'} — Refined Luxury & Handcrafted Accessories
               </p>
               <p className="text-[11px] text-muted mt-0.5">
-                Dhaka, Bangladesh | Support: {settings.phone}
+                Dhaka, Bangladesh | {settings.phone}
+                {settings.supportEmail ? ` | ${settings.supportEmail}` : ''}
               </p>
             </div>
 
             <div className="text-left sm:text-right">
-              <span className="text-xs uppercase font-extrabold text-brand-ink tracking-widest block">
-                Cash on Delivery Invoice
-              </span>
+              <div className="flex items-center sm:justify-end gap-2">
+                <span className="text-xs uppercase font-extrabold text-brand-ink tracking-widest">
+                  {order.paymentMethod === 'COD' ? 'Cash on Delivery Invoice' : 'Order Invoice'}
+                </span>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${statusMeta.badgeClass}`}>
+                  {statusMeta.label}
+                </span>
+              </div>
               <p className="text-xl sm:text-2xl font-black text-ink tracking-tight mt-0.5">
                 {order.orderNumber}
               </p>
@@ -144,11 +163,12 @@ export default function OrderInvoiceModal({ order, onClose }: OrderInvoiceModalP
                 {order.customer.deliveryZoneName || order.customer.deliveryZone || 'Inside Dhaka'}
               </p>
               <p className="text-muted">
-                <strong className="text-ink">Payment Mode:</strong> Cash on Delivery (COD)
+                <strong className="text-ink">Payment Mode:</strong>{' '}
+                {order.paymentMethod === 'COD' ? 'Cash on Delivery (COD)' : order.paymentMethod}
               </p>
               <p className="text-muted">
                 <strong className="text-ink">Courier Assigned:</strong>{' '}
-                {order.courier?.provider || 'Manual / Steadfast'}
+                {courierLabel}
               </p>
               {order.courier?.trackingCode && (
                 <p className="text-muted">
@@ -210,16 +230,9 @@ export default function OrderInvoiceModal({ order, onClose }: OrderInvoiceModalP
               <p className="text-[11px] text-muted leading-relaxed">
                 Customer is requested to inspect package seal and outer condition upon receipt before paying the courier representative.
               </p>
-              <div className="pt-6 border-t border-line flex justify-between gap-6 text-[11px] text-muted">
-                <div>
-                  <div className="w-32 border-b border-ink/40 mb-1" />
-                  <span>Prepared By</span>
-                </div>
-                <div>
-                  <div className="w-32 border-b border-ink/40 mb-1" />
-                  <span>Customer Signature</span>
-                </div>
-              </div>
+              <p className="text-[11px] font-semibold text-brand-ink pt-2">
+                Thank you for shopping with {settings.storeName || 'Ishara'}.
+              </p>
             </div>
 
             <div className="w-full sm:w-72 bg-page p-4 rounded-2xl border border-line space-y-2 text-xs">
@@ -235,7 +248,7 @@ export default function OrderInvoiceModal({ order, onClose }: OrderInvoiceModalP
               </div>
               {order.discount > 0 && (
                 <div className="flex justify-between text-emerald-700">
-                  <span>Discount:</span>
+                  <span>Discount{order.promoCode ? ` (${order.promoCode})` : ''}:</span>
                   <span>-৳{order.discount.toLocaleString()}</span>
                 </div>
               )}
