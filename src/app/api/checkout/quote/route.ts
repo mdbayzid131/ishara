@@ -5,6 +5,7 @@ import { Product, IProduct, IProductVariant } from '@/models/Product';
 import { PRODUCTS } from '@/data/mockProducts';
 import { STUDIO_PRODUCTS } from '@/data/studioCollection';
 import { getDeliveryPricing } from '@/lib/store';
+import { resolvePromoDiscount } from '@/lib/promo';
 
 const quoteRequestSchema = z.object({
   items: z
@@ -17,6 +18,7 @@ const quoteRequestSchema = z.object({
     )
     .min(1, 'Cart cannot be empty').max(100),
   deliveryZone: z.enum(['inside_dhaka', 'outside_dhaka']),
+  promoCode: z.string().max(40).optional().default(''),
 });
 
 interface VerifiedQuoteItem {
@@ -43,7 +45,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { items, deliveryZone } = parsed.data;
+    const { items, deliveryZone, promoCode } = parsed.data;
     const db = await connectToDatabase();
 
     let subtotal = 0;
@@ -140,7 +142,25 @@ export async function POST(req: NextRequest) {
     }
 
     const { zone: selectedZoneConfig, deliveryFee, isFreeShipping } = await getDeliveryPricing(deliveryZone, subtotal);
-    const totalAmount = subtotal + deliveryFee;
+
+    let discount = 0;
+    let appliedPromoCode = '';
+    let promoError = '';
+    if (promoCode && promoCode.trim()) {
+      if (db) {
+        const promoRes = await resolvePromoDiscount(promoCode, subtotal);
+        if (promoRes.valid) {
+          discount = promoRes.discount;
+          appliedPromoCode = promoRes.code;
+        } else {
+          promoError = promoRes.error || 'Invalid promo code';
+        }
+      } else {
+        promoError = 'Promo codes require a live database connection.';
+      }
+    }
+
+    const totalAmount = Math.max(0, subtotal - discount) + deliveryFee;
 
     return NextResponse.json({
       success: true,
@@ -148,7 +168,9 @@ export async function POST(req: NextRequest) {
         canOrder: Boolean(db),
         subtotal,
         deliveryFee,
-        discount: 0,
+        discount,
+        promoCode: appliedPromoCode,
+        promoError,
         totalAmount,
         isFreeShipping,
         deliveryZone: selectedZoneConfig.id,

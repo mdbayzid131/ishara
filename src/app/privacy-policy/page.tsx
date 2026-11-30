@@ -6,22 +6,16 @@ export default function PrivacyPolicyPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-surface rounded-3xl border border-line p-6 sm:p-12 shadow-xs space-y-8">
           <div>
-            <span className="text-xs font-bold text-brand-ink uppercase tracking-wider">
-              Privacy First
-            </span>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-ink mt-1">
-              Privacy Policy
-            </h1>
-            <p className="text-xs sm:text-sm text-muted mt-1">
-              How we safeguard customer information at Ishara
-            </p>
+            <span className="text-xs font-bold text-brand-ink uppercase tracking-wider">Privacy First</span>
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-ink mt-1">Privacy Policy</h1>
+            <p className="text-xs sm:text-sm text-muted mt-1">How we safeguard customer information at Ishara</p>
           </div>
 
           <div className="space-y-6 text-xs sm:text-sm text-muted leading-relaxed">
             <section className="space-y-2">
               <h2 className="text-base font-bold text-ink">1. What Information We Collect</h2>
               <p>
-                When placing a Cash on Delivery order, we collect only necessary delivery coordinates: your full name, mobile phone number, delivery address, and any optional delivery notes. We do not store sensitive credit/debit card details because all transactions occur via Cash on Delivery.
+                When placing a Cash on Delivery order, we collect only necessary delivery details: your full name, mobile phone number, delivery address, and any optional delivery notes. We do not store sensitive credit/debit card details because all transactions occur via Cash on Delivery.
               </p>
             </section>
 

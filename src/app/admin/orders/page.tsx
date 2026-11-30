@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useAdminList } from '@/lib/use-admin-list';
 import ListPagination from '@/components/admin/ListPagination';
-import { Search, Printer, Eye, RefreshCw, Package } from 'lucide-react';
+import { Search, Printer, Eye, RefreshCw, Package, Download } from 'lucide-react';
 import OrderDetailModal, { AdminOrderDetail } from '@/components/admin/OrderDetailModal';
 import OrderInvoiceModal from '@/components/admin/OrderInvoiceModal';
 import { OrderStatus } from '@/models/Order';
@@ -45,6 +45,36 @@ export default function AdminOrdersPage() {
 
   const filteredOrders = orders;
 
+  const handleExportCsv = () => {
+    if (filteredOrders.length === 0) return;
+    const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const headers = ['Order Number', 'Date', 'Customer Name', 'Phone', 'Address', 'Zone', 'Items', 'Subtotal', 'Delivery Fee', 'Discount', 'COD Total', 'Status', 'Courier', 'Tracking Code'];
+    const rows = filteredOrders.map((o) => [
+      o.orderNumber,
+      new Date(o.createdAt).toISOString(),
+      o.customer.name,
+      o.customer.phone,
+      o.customer.address,
+      o.customer.deliveryZoneName || o.customer.deliveryZone || '',
+      o.items.map((i) => `${i.title}${i.variantName ? ` (${i.variantName})` : ''} x${i.quantity}`).join('; '),
+      o.subtotal,
+      o.deliveryFee,
+      o.discount || 0,
+      o.totalAmount,
+      o.status,
+      o.courier?.provider || '',
+      o.courier?.trackingCode || '',
+    ].map(esc).join(','));
+    const csv = [headers.map(esc).join(','), ...rows].join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `ishara-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -58,14 +88,24 @@ export default function AdminOrdersPage() {
           </p>
         </div>
 
-        <button
-          onClick={fetchOrders}
-          disabled={isLoading}
-          className="px-4 py-2.5 bg-surface border border-line hover:bg-page text-ink text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-brand-ink' : ''}`} />
-          <span>Refresh</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleExportCsv}
+            disabled={filteredOrders.length === 0}
+            className="px-4 py-2.5 bg-surface border border-line hover:bg-page disabled:opacity-50 text-ink text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
+          </button>
+          <button
+            onClick={fetchOrders}
+            disabled={isLoading}
+            className="px-4 py-2.5 bg-surface border border-line hover:bg-page text-ink text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-brand-ink' : ''}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter Bar */}

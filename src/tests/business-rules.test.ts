@@ -5,6 +5,7 @@
  */
 
 import { DELIVERY_ZONES, FREE_SHIPPING_THRESHOLD, calculateDeliveryCharge } from '../config/delivery';
+import { calculatePromoDiscount } from '../lib/promo';
 import { extractUtmFromUrl } from '../lib/tracking/utm';
 import { checkRateLimit } from '../lib/security/rateLimit';
 import { NextRequest } from 'next/server';
@@ -112,6 +113,12 @@ export function runBusinessRulesTests() {
   assert(!r4.success && r4.remaining === 0, 'Fourth request should be blocked (rate limit exceeded)');
   assert(r4.retryAfterSeconds > 0, 'Retry-After seconds should be > 0');
   console.log('✓ Sliding-window rate limit threshold blocks excess requests with 429 Retry-After');
+
+  console.log('\n--- 5. PROMO DISCOUNT CALCULATION TESTS ---');
+  assert(calculatePromoDiscount({ discountType: 'percentage', discountValue: 10 }, 2000) === 200, '10% of 2000 must be 200');
+  assert(calculatePromoDiscount({ discountType: 'percentage', discountValue: 150 }, 1000) === 1000, 'Percentage discount must cap at subtotal');
+  assert(calculatePromoDiscount({ discountType: 'fixed', discountValue: 500 }, 300) === 300, 'Fixed discount must not exceed subtotal');
+  console.log('✓ Promo percentage, fixed, and cap rules verified');
 
   console.log('\n✅ ALL BUSINESS RULES & UNIT TESTS PASSED!');
 }

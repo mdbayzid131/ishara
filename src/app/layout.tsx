@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Plus_Jakarta_Sans, Noto_Sans_Bengali } from 'next/font/google';
 import './globals.css';
 import './studio.css';
 import './reference.css';
@@ -17,6 +17,13 @@ import AnalyticsTracker from '@/components/tracking/AnalyticsTracker';
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-sans',
+  display: 'swap',
+});
+
+const notoBengali = Noto_Sans_Bengali({
+  subsets: ['bengali', 'latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-bn',
   display: 'swap',
 });
 
@@ -49,7 +56,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={jakarta.variable} data-scroll-behavior="smooth">
+    <html lang="en" className={`${jakarta.variable} ${notoBengali.variable}`} data-scroll-behavior="smooth">
       <body className="min-h-screen flex flex-col bg-page text-ink antialiased">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-surface focus:p-3 focus:rounded-lg">Skip to content</a>
         <StoreProvider><AnalyticsTracker /><WishlistProvider><CartProvider>

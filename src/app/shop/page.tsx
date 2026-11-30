@@ -23,6 +23,7 @@ function ShopContent() {
   const maxPrice = priceParam !== null && Number.isFinite(Number(priceParam)) && Number(priceParam) >= 0 ? Number(priceParam) : priceCeiling;
   const [failedKey, setFailedKey] = useState('');
   const [fetchVersion, setFetchVersion] = useState(0);
+
   const params = new URLSearchParams();
   for (const key of ['category', 'q', 'sort', 'maxPrice', 'page']) {
     const value = searchParams.get(key);
@@ -63,8 +64,6 @@ function ShopContent() {
     };
   }, [isMobileFilterOpen]);
 
-  // Abort stale requests and debounce typing/range changes. Keep the current grid
-  // mounted while its replacement loads, so controls and viewport stay stable.
   useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
@@ -107,11 +106,15 @@ function ShopContent() {
 
   return (
     <div className="studio-shop reference-page">
-      {/* Header */}
       <div className="mb-8 border-b border-line pb-6">
-        <PageIntro page="Shop" eyebrow="THE ISHARA COLLECTION" title="Find your style." accent="Make it yours." description="Discover dresses, beauty and accessories — with clear options, simple checkout and cash on delivery across Bangladesh." />
+        <PageIntro
+          page="Shop"
+          eyebrow="THE ISHARA COLLECTION"
+          title="Find your style."
+          accent="Make it yours."
+          description="Browse dresses, beauty and accessories — easy 1-step checkout with Cash on Delivery across Bangladesh."
+        />
 
-        {/* Quick Category Chips */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-4">
           <button
             onClick={() => handleCategorySelect('all')}
@@ -141,45 +144,62 @@ function ShopContent() {
         </div>
       </div>
 
-          {/* Controls Bar */}
-          <div className="catalog-controls bg-surface p-4 rounded-2xl border border-line shadow-xs flex flex-wrap items-center justify-between gap-4">
-            <div className="catalog-search"><Search size={16} /><input aria-label="Search this collection" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search products…" /></div>
-            <span role="status" aria-live="polite" className="text-xs font-semibold text-muted">
-              {isUpdating ? 'Updating collection…' : loadError ? 'Collection unavailable' : <>Showing <strong className="text-ink">{catalog?.total ? ((catalog.page - 1) * 12 + 1) + '–' + ((catalog.page - 1) * 12 + filteredProducts.length) : '0'}</strong> of {catalog?.total ?? 0} products</>}
-            </span>
+      {/* Controls Bar */}
+      <div className="catalog-controls bg-surface p-4 rounded-2xl border border-line shadow-xs flex flex-wrap items-center justify-between gap-4">
+        <div className="catalog-search">
+          <Search size={16} />
+          <input
+            aria-label="Search this collection"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder="Search products…"
+          />
+        </div>
+        <span role="status" aria-live="polite" className="text-xs font-semibold text-muted">
+          {isUpdating ? (
+            'Updating collection…'
+          ) : loadError ? (
+            'Collection unavailable'
+          ) : (
+            <>
+              Showing{' '}
+              <strong className="text-ink">
+                {catalog?.total ? (catalog.page - 1) * 12 + 1 + '–' + ((catalog.page - 1) * 12 + filteredProducts.length) : '0'}
+              </strong>{' '}
+              of {catalog?.total ?? 0} products
+            </>
+          )}
+        </span>
 
-            <div className="flex items-center gap-3">
-              {/* Mobile Filter Toggle */}
-              <button
-                onClick={() => setIsMobileFilterOpen(true)}
-                className="lg:hidden px-3 py-2 bg-subtle border border-line rounded-xl text-xs font-semibold text-ink flex items-center gap-1.5"
-              >
-                <Filter className="w-3.5 h-3.5 text-brand-ink" />
-                <span>Filters</span>
-              </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setIsMobileFilterOpen(true)}
+            className="lg:hidden px-3 py-2 bg-subtle border border-line rounded-xl text-xs font-semibold text-ink flex items-center gap-1.5"
+          >
+            <Filter className="w-3.5 h-3.5 text-brand-ink" />
+            <span>Filters</span>
+          </button>
 
-              {/* Sort By Dropdown */}
-              <div className="flex items-center gap-2">
-                <ArrowUpDown className="w-3.5 h-3.5 text-muted" />
-                <select aria-label="Sort products"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-subtle border border-line text-xs py-2 px-3 rounded-xl font-medium text-ink focus:outline-none focus:border-brand cursor-pointer"
-                >
-                  <option value="featured">Featured First</option>
-                  <option value="bestseller">Best Selling</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="rating">Top Rated</option>
-                </select>
-              </div>
-            </div>
+          <div className="flex items-center gap-2">
+            <ArrowUpDown className="w-3.5 h-3.5 text-muted" />
+            <select
+              aria-label="Sort products"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="bg-subtle border border-line text-xs py-2 px-3 rounded-xl font-medium text-ink focus:outline-none focus:border-brand cursor-pointer"
+            >
+              <option value="featured">Featured First</option>
+              <option value="bestseller">Best Selling</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+            </select>
           </div>
+        </div>
+      </div>
 
-
-      {/* Main Layout: Sidebar Filters + Products Grid */}
+      {/* Main Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Desktop Sidebar Filters */}
         <aside className="hidden lg:block space-y-6">
           <div className="bg-surface p-6 rounded-2xl border border-line shadow-xs space-y-6 sticky top-28">
             <div className="flex items-center justify-between pb-4 border-b border-line">
@@ -188,16 +208,12 @@ function ShopContent() {
                 Filters
               </span>
               {(selectedCategory !== 'all' || maxPrice < priceCeiling || searchQuery || sortBy !== 'featured') && (
-                <button
-                  onClick={resetFilters}
-                  className="text-xs text-brand-ink font-semibold hover:underline cursor-pointer"
-                >
+                <button onClick={resetFilters} className="text-xs text-brand-ink font-semibold hover:underline cursor-pointer">
                   Reset
                 </button>
               )}
             </div>
 
-            {/* Price Filter */}
             <div className="space-y-3">
               <label className="text-xs font-bold text-ink uppercase tracking-wider block">
                 Max Price: ৳{maxPrice.toLocaleString()}
@@ -218,18 +234,13 @@ function ShopContent() {
               </div>
             </div>
 
-            {/* Categories */}
             <div className="space-y-2 pt-2 border-t border-line">
-              <label className="text-xs font-bold text-ink uppercase tracking-wider block">
-                Categories
-              </label>
+              <label className="text-xs font-bold text-ink uppercase tracking-wider block">Categories</label>
               <div className="space-y-1.5">
                 <button
                   onClick={() => handleCategorySelect('all')}
                   className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
-                    selectedCategory === 'all'
-                      ? 'bg-subtle text-brand-ink font-bold'
-                      : 'text-muted hover:bg-subtle'
+                    selectedCategory === 'all' ? 'bg-subtle text-brand-ink font-bold' : 'text-muted hover:bg-subtle'
                   }`}
                 >
                   All Products
@@ -239,9 +250,7 @@ function ShopContent() {
                     key={cat.id || cat.slug}
                     onClick={() => handleCategorySelect(cat.slug)}
                     className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
-                      selectedCategory === cat.slug
-                        ? 'bg-subtle text-brand-ink font-bold'
-                        : 'text-muted hover:bg-subtle'
+                      selectedCategory === cat.slug ? 'bg-subtle text-brand-ink font-bold' : 'text-muted hover:bg-subtle'
                     }`}
                   >
                     {cat.name}
@@ -252,34 +261,56 @@ function ShopContent() {
           </div>
         </aside>
 
-        {/* Products Grid Area */}
         <div className="catalog-results lg:col-span-3" aria-busy={isUpdating}>
-          {/* Active Filter Badges */}
-            <div className="catalog-active-filters flex flex-wrap items-center gap-2">
-              {selectedCategory !== 'all' && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-brand-soft text-brand-ink border border-brand-soft">
-                  Category: {categoriesList.find((c) => c.slug === selectedCategory)?.name || selectedCategory}
-                  <button aria-label="Remove category filter" onClick={() => handleCategorySelect('all')}>
-                    <X className="w-3.5 h-3.5 hover:text-brand-hover" />
-                  </button>
-                </span>
-              )}
-              {searchQuery && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-brand-soft text-brand-ink border border-brand-soft">
-                  Keyword: {searchQuery}
-                  <button aria-label="Clear search" onClick={() => setSearchQuery('')}>
-                    <X className="w-3.5 h-3.5 hover:text-brand-hover" />
-                  </button>
-                </span>
-              )}
-            </div>
+          <div className="catalog-active-filters flex flex-wrap items-center gap-2">
+            {selectedCategory !== 'all' && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-brand-soft text-brand-ink border border-brand-soft">
+                Category: {categoriesList.find((c) => c.slug === selectedCategory)?.name || selectedCategory}
+                <button aria-label="Remove category filter" onClick={() => handleCategorySelect('all')}>
+                  <X className="w-3.5 h-3.5 hover:text-brand-hover" />
+                </button>
+              </span>
+            )}
+            {searchQuery && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-brand-soft text-brand-ink border border-brand-soft">
+                Keyword: {searchQuery}
+                <button aria-label="Clear search" onClick={() => setSearchQuery('')}>
+                  <X className="w-3.5 h-3.5 hover:text-brand-hover" />
+                </button>
+              </span>
+            )}
+          </div>
 
-          {priceParam !== null && <div className="mb-4 text-xs text-muted">Maximum price: ৳{maxPrice.toLocaleString()} <button className="text-brand-ink underline ml-2" onClick={() => setMaxPrice(null)}>Remove price filter</button></div>}
-          {/* Product Grid */}
-          {isLoading ? <ProductGridLoading /> : loadError ? (
-            <div role="alert" className="text-center py-16"><h3>We couldn’t load the collection.</h3><div className="flex flex-wrap justify-center gap-4 mt-5"><button className="studio-button" onClick={() => setFetchVersion((value) => value + 1)}>Try again</button><button className="text-sm text-brand-ink underline" onClick={resetFilters}>Reset filters</button></div></div>
+          {priceParam !== null && (
+            <div className="mb-4 text-xs text-muted">
+              Maximum price: ৳{maxPrice.toLocaleString()}{' '}
+              <button className="text-brand-ink underline ml-2" onClick={() => setMaxPrice(null)}>
+                Remove price filter
+              </button>
+            </div>
+          )}
+
+          {isLoading ? (
+            <ProductGridLoading />
+          ) : loadError ? (
+            <div role="alert" className="text-center py-16">
+              <h3>We couldn’t load the collection.</h3>
+              <div className="flex flex-wrap justify-center gap-4 mt-5">
+                <button className="studio-button" onClick={() => setFetchVersion((value) => value + 1)}>
+                  Try again
+                </button>
+                <button className="text-sm text-brand-ink underline" onClick={resetFilters}>
+                  Reset filters
+                </button>
+              </div>
+            </div>
           ) : filteredProducts.length > 0 ? (
-            <div inert={isUpdating} className={`catalog-product-grid grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 transition-opacity ${isUpdating ? 'opacity-50' : ''}`}>
+            <div
+              inert={isUpdating}
+              className={`catalog-product-grid grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 transition-opacity ${
+                isUpdating ? 'opacity-50' : ''
+              }`}
+            >
               {filteredProducts.map((product) => (
                 <ProductCard key={product.id || product.slug} product={product} />
               ))}
@@ -301,18 +332,45 @@ function ShopContent() {
               </button>
             </div>
           )}
-          {!loadError && catalog && catalog.totalPages > 1 && <nav aria-label="Product pages" className="flex flex-wrap justify-center items-center gap-4 mt-8 text-sm">
-            <button disabled={isUpdating || catalog.page <= 1} onClick={() => updateFilters({ page: String(catalog.page - 1) })} className="border border-line bg-surface rounded-xl px-4 py-3 disabled:opacity-40">Previous</button>
-            <span>Page {catalog.page} of {catalog.totalPages}</span>
-            <button disabled={isUpdating || catalog.page >= catalog.totalPages} onClick={() => updateFilters({ page: String(catalog.page + 1) })} className="border border-line bg-surface rounded-xl px-4 py-3 disabled:opacity-40">Next</button>
-          </nav>}
+
+          {!loadError && catalog && catalog.totalPages > 1 && (
+            <nav aria-label="Product pages" className="flex flex-wrap justify-center items-center gap-4 mt-8 text-sm">
+              <button
+                disabled={isUpdating || catalog.page <= 1}
+                onClick={() => updateFilters({ page: String(catalog.page - 1) })}
+                className="border border-line bg-surface rounded-xl px-4 py-3 disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span>
+                Page {catalog.page} of {catalog.totalPages}
+              </span>
+              <button
+                disabled={isUpdating || catalog.page >= catalog.totalPages}
+                onClick={() => updateFilters({ page: String(catalog.page + 1) })}
+                className="border border-line bg-surface rounded-xl px-4 py-3 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </nav>
+          )}
         </div>
       </div>
 
-      {/* Mobile Filters Slide-over / Modal */}
       {isMobileFilterOpen && (
-        <div className="fixed inset-0 z-50 bg-overlay/60 backdrop-blur-xs lg:hidden flex justify-end" onClick={(event) => { if (event.target === event.currentTarget) setIsMobileFilterOpen(false); }}>
-          <div ref={filterDialog} role="dialog" aria-modal="true" aria-label="Filter products" className="catalog-filter-panel w-full max-w-xs bg-surface h-full p-6 space-y-6 overflow-y-auto">
+        <div
+          className="fixed inset-0 z-50 bg-overlay/60 backdrop-blur-xs lg:hidden flex justify-end"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setIsMobileFilterOpen(false);
+          }}
+        >
+          <div
+            ref={filterDialog}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter products"
+            className="catalog-filter-panel w-full max-w-xs bg-surface h-full p-6 space-y-6 overflow-y-auto"
+          >
             <div className="flex items-center justify-between pb-4 border-b border-line">
               <span className="text-base font-bold text-ink flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-brand-ink" />
@@ -323,21 +381,18 @@ function ShopContent() {
               </button>
             </div>
 
-            {/* Mobile Search */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-ink uppercase tracking-wider block">
-                Search
-              </label>
+              <label className="text-xs font-bold text-ink uppercase tracking-wider block">Search</label>
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Search products in filters" placeholder="Product title..."
+                aria-label="Search products in filters"
+                placeholder="Product title..."
                 className="w-full px-3 py-2 bg-subtle border border-line rounded-xl text-xs text-ink"
               />
             </div>
 
-            {/* Mobile Price */}
             <div className="space-y-2">
               <label className="text-xs font-bold text-ink uppercase tracking-wider block">
                 Max Price: ৳{maxPrice.toLocaleString()}
@@ -354,11 +409,8 @@ function ShopContent() {
               />
             </div>
 
-            {/* Mobile Categories */}
             <div className="space-y-2 pt-2 border-t border-line">
-              <label className="text-xs font-bold text-ink uppercase tracking-wider block">
-                Category
-              </label>
+              <label className="text-xs font-bold text-ink uppercase tracking-wider block">Category</label>
               <div className="space-y-1">
                 <button
                   onClick={() => {
@@ -366,9 +418,7 @@ function ShopContent() {
                     setIsMobileFilterOpen(false);
                   }}
                   className={`w-full text-left px-3 py-2 rounded-xl text-xs ${
-                    selectedCategory === 'all'
-                      ? 'bg-brand text-on-primary font-bold'
-                      : 'text-muted'
+                    selectedCategory === 'all' ? 'bg-brand text-on-primary font-bold' : 'text-muted'
                   }`}
                 >
                   All Products
@@ -381,9 +431,7 @@ function ShopContent() {
                       setIsMobileFilterOpen(false);
                     }}
                     className={`w-full text-left px-3 py-2 rounded-xl text-xs ${
-                      selectedCategory === cat.slug
-                        ? 'bg-brand text-on-primary font-bold'
-                        : 'text-muted'
+                      selectedCategory === cat.slug ? 'bg-brand text-on-primary font-bold' : 'text-muted'
                     }`}
                   >
                     {cat.name}

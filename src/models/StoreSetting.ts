@@ -9,6 +9,8 @@ export interface IStoreSetting extends Document {
   outsideDhakaFee: number;
   freeShippingThreshold: number;
   metaPixelId?: string;
+  announcementText?: string;
+  announcementTextBn?: string;
   updatedAt: Date;
 }
 
@@ -22,6 +24,8 @@ const StoreSettingSchema = new Schema<IStoreSetting>(
     outsideDhakaFee: { type: Number, default: 130 },
     freeShippingThreshold: { type: Number, default: 3000 },
     metaPixelId: { type: String, default: '' },
+    announcementText: { type: String, default: '' },
+    announcementTextBn: { type: String, default: '' },
   },
   {
     timestamps: true,

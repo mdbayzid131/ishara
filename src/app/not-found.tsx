@@ -9,9 +9,7 @@ export default function NotFound() {
           404
         </div>
         <div className="space-y-2">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-ink">
-            Page Not Found
-          </h2>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-ink">Page Not Found</h2>
           <p className="text-xs sm:text-sm text-muted">
             The product or page you are looking for might have been moved or is no longer available.
           </p>

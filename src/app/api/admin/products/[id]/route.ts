@@ -6,17 +6,28 @@ import { Product } from '@/models/Product';
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 
 const updateProductSchema = z.object({
+  title: z.string().trim().min(2).optional(),
+  slug: z.string().trim().min(2).transform((v) => v.toLowerCase()).optional(),
+  shortDescription: z.string().optional(),
+  description: z.string().optional(),
+  category: z.string().min(1).optional(),
+  categorySlug: z.string().min(1).transform((v) => v.toLowerCase().trim()).optional(),
   status: z.enum(['draft', 'published', 'archived']).optional(),
   basePrice: z.number().positive().optional(),
-  compareAtPrice: z.number().positive().optional(),
+  compareAtPrice: z.union([z.number().positive(), z.null()]).optional(),
+  images: z.array(z.string().min(1)).optional(),
   totalStock: z.number().int().min(0).optional(),
   badge: z.string().optional(),
+  isFeatured: z.boolean().optional(),
+  isBestSeller: z.boolean().optional(),
+  highlights: z.array(z.string()).optional(),
+  hasVariants: z.boolean().optional(),
   variants: z
     .array(
       z.object({
-        sku: z.string(),
-        name: z.string(),
-        price: z.number().optional(),
+        sku: z.string().min(1),
+        name: z.string().min(1),
+        price: z.union([z.number().min(0), z.null()]).optional(),
         stock: z.number().int().min(0),
       })
     )
@@ -52,8 +63,18 @@ export async function PATCH(
       const existing = await Product.findOne(query).lean();
       if (!existing) return NextResponse.json({ error: 'Product not found' }, { status: 404 });
       const updateData: Record<string, unknown> = { ...parsed.data };
+      const unsetData: Record<string, 1> = {};
+      if (parsed.data.compareAtPrice === null) {
+        delete updateData.compareAtPrice;
+        unsetData.compareAtPrice = 1;
+      }
       if (parsed.data.variants) {
-        updateData.variants = parsed.data.variants.map((variant) => ({ ...existing.variants.find((previous) => previous.sku === variant.sku), ...variant }));
+        updateData.variants = parsed.data.variants.map((variant) => {
+          const prev = existing.variants.find((previous) => previous.sku === variant.sku);
+          const merged = { ...prev, ...variant };
+          if (variant.price === null) delete merged.price;
+          return merged;
+        });
       }
 
       // If variants are provided, recompute totalStock
@@ -61,7 +82,10 @@ export async function PATCH(
         updateData.totalStock = parsed.data.variants.reduce((acc, v) => acc + (v.stock || 0), 0);
       }
 
-      const updated = await Product.findOneAndUpdate(query, { $set: updateData }, { returnDocument: 'after', runValidators: true }).lean();
+      const mongoUpdate: Record<string, unknown> = { $set: updateData };
+      if (Object.keys(unsetData).length > 0) mongoUpdate.$unset = unsetData;
+
+      const updated = await Product.findOneAndUpdate(query, mongoUpdate, { returnDocument: 'after', runValidators: true }).lean();
 
       if (!updated) {
         return NextResponse.json({ error: 'Product not found' }, { status: 404 });
@@ -76,6 +100,9 @@ export async function PATCH(
 
     return NextResponse.json({ error: 'Database not connected. Changes were not saved.' }, { status: 503 });
   } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 11000) {
+      return NextResponse.json({ error: 'A product with this URL slug already exists.' }, { status: 409 });
+    }
     console.error('Admin product PATCH error:', error);
     return NextResponse.json({ error: 'Failed to update product' }, { status: 500 });
   }

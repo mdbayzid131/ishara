@@ -3,6 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { X, Printer, Phone, MapPin, Calendar, CheckSquare } from 'lucide-react';
+import { useStore } from '@/context/StoreContext';
 
 interface InvoiceOrderItem {
   title: string;
@@ -43,6 +44,7 @@ interface OrderInvoiceModalProps {
 }
 
 export default function OrderInvoiceModal({ order, onClose }: OrderInvoiceModalProps) {
+  const { settings } = useStore();
   if (!order) return null;
 
   const handlePrint = () => {
@@ -94,7 +96,7 @@ export default function OrderInvoiceModal({ order, onClose }: OrderInvoiceModalP
                 Refined Luxury & Handcrafted Accessories
               </p>
               <p className="text-[11px] text-muted mt-0.5">
-                Dhaka, Bangladesh | Support: +880 1711-223344
+                Dhaka, Bangladesh | Support: {settings.phone}
               </p>
             </div>
 

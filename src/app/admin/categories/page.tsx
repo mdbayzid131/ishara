@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
+import Image from '@/components/product/ProductImage';
 import { Plus, Edit3, Trash2, X, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import { CATEGORIES } from '@/data/mockProducts';
 

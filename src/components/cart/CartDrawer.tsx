@@ -55,7 +55,6 @@ export default function CartDrawer() {
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
-      {/* Backdrop */}
       <div
         onClick={() => setIsCartOpen(false)}
         className="cart-backdrop fixed inset-0 bg-overlay/40 backdrop-blur-xs"
@@ -69,7 +68,7 @@ export default function CartDrawer() {
               <ShoppingBag className="w-5 h-5 text-brand-ink" />
               <h2 id="cart-title" className="text-lg font-bold text-ink">Your Shopping Bag</h2>
               <span className="text-xs bg-brand-soft text-brand-ink px-2 py-0.5 rounded-full font-semibold">
-                {totalItems} items
+                {totalItems} {totalItems === 1 ? 'item' : 'items'}
               </span>
             </div>
             <button
@@ -86,11 +85,13 @@ export default function CartDrawer() {
             {freeShippingDifference > 0 ? (
               <p className="text-muted flex items-center gap-1.5 font-medium">
                 <Truck className="w-4 h-4 text-brand-ink shrink-0" />
-                Add <span className="font-bold text-brand-ink">৳{freeShippingDifference.toLocaleString()}</span> for free delivery inside Dhaka.
+                <span>
+                  Add <span className="font-bold text-brand-ink">৳{freeShippingDifference.toLocaleString()}</span> more for FREE delivery inside Dhaka.
+                </span>
               </p>
             ) : (
               <p className="text-emerald-700 flex items-center gap-1.5 font-bold">
-                🎉 Congratulations! You unlocked FREE Delivery across Dhaka!
+                🎉 Free delivery unlocked inside Dhaka!
               </p>
             )}
             <div className="w-full bg-subtle h-1.5 rounded-full mt-2 overflow-hidden">
@@ -110,7 +111,7 @@ export default function CartDrawer() {
                 </div>
                 <h3 className="text-base font-semibold text-ink">Your bag is empty</h3>
                 <p className="text-xs text-muted mt-1 max-w-xs">
-                  Discover our latest jewelry, handbags, and lifestyle accessories.
+                  Browse our latest dresses, jewelry, handbags, and beauty essentials.
                 </p>
                 <button
                   onClick={() => setIsCartOpen(false)}
@@ -151,7 +152,7 @@ export default function CartDrawer() {
                       </div>
                       {item.variantName && (
                         <p className="text-[11px] text-muted font-medium mt-0.5">
-                          Variant: {item.variantName}
+                          Option: {item.variantName}
                         </p>
                       )}
                     </div>
@@ -214,11 +215,11 @@ export default function CartDrawer() {
                   onClick={() => setIsCartOpen(false)}
                   className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-brand hover:bg-brand-hover text-on-primary font-semibold text-sm rounded-xl transition-all shadow-md hover:shadow-lg active:scale-[0.99]"
                 >
-                  <span>Proceed to Checkout (COD)</span>
+                  <span>Proceed to Checkout (Cash on Delivery)</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <p className="text-[11px] text-center text-muted mt-2">
-                  🔒 No online advance payment required. Pay Cash on Delivery.
+                  🔒 No advance payment needed. Pay cash when your order arrives.
                 </p>
               </div>
             </div>

@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import PageIntro from '@/components/layout/PageIntro';
 import { normalizePhone } from '@/lib/phone';
 import type { OrderStatus } from '@/types';
 import { Search, AlertCircle, Phone } from 'lucide-react';
+import { useStore } from '@/context/StoreContext';
 
 interface TrackingResult {
   orderNumber: string;
@@ -16,29 +18,32 @@ interface TrackingResult {
   trackingCode?: string;
   createdAt: string;
   estimatedDelivery: string;
+  timeline?: { status: OrderStatus; timestamp: string }[];
 }
 
-export default function TrackOrderPage() {
-  const [orderNumber, setOrderNumber] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
+function TrackOrderContent() {
+  const searchParams = useSearchParams();
+  const { settings } = useStore();
+
+  const initialOrder = searchParams.get('order') || '';
+  const initialPhone = searchParams.get('phone') || '';
+
+  const [orderNumber, setOrderNumber] = useState(initialOrder);
+  const [phoneNumber, setPhoneNumber] = useState(initialPhone);
   const [isSearching, setIsSearching] = useState(false);
   const [result, setResult] = useState<TrackingResult | null>(null);
   const [notFound, setNotFound] = useState(false);
 
-  const handleTrack = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const performLookup = async (rawOrder: string, rawPhone: string) => {
     setNotFound(false);
     setResult(null);
 
-    const cleanOrder = orderNumber.trim().toUpperCase();
-    const cleanPhone = normalizePhone(phoneNumber);
+    const cleanOrder = rawOrder.trim().toUpperCase();
+    const cleanPhone = normalizePhone(rawPhone);
 
-    if (!cleanOrder || !cleanPhone) {
-      return;
-    }
+    if (!cleanOrder || !cleanPhone) return;
 
     setIsSearching(true);
-
     try {
       const res = await fetch('/api/orders/track', {
         method: 'POST',
@@ -57,10 +62,17 @@ export default function TrackOrderPage() {
           totalAmount: data.order.totalAmount,
           courierName: data.order.courierName,
           trackingCode: data.order.trackingCode,
-          createdAt: new Date(data.order.createdAt).toLocaleDateString(),
-          estimatedDelivery: data.order.status === 'delivered' ? 'Delivered' : data.order.status === 'cancelled' ? 'Order cancelled' : data.order.status === 'returned' ? 'Order returned' : 'Our team will confirm the delivery schedule',
+          timeline: data.order.timeline || [],
+          createdAt: new Date(data.order.createdAt).toLocaleDateString('en-GB'),
+          estimatedDelivery:
+            data.order.status === 'delivered'
+              ? 'Delivered'
+              : data.order.status === 'cancelled'
+              ? 'Order cancelled'
+              : data.order.status === 'returned'
+              ? 'Order returned'
+              : 'Our team will confirm the delivery schedule',
         });
-        setIsSearching(false);
         return;
       }
 
@@ -71,6 +83,20 @@ export default function TrackOrderPage() {
     } finally {
       setIsSearching(false);
     }
+  };
+
+  useEffect(() => {
+    if (!initialOrder || !initialPhone) return;
+    const timer = window.setTimeout(() => {
+      void performLookup(initialOrder, initialPhone);
+    }, 0);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleTrack = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await performLookup(orderNumber, phoneNumber);
   };
 
   const steps = [
@@ -85,17 +111,26 @@ export default function TrackOrderPage() {
     const order = ['pending', 'confirmed', 'processing', 'shipped', 'delivered'];
     const currentIndex = order.indexOf(currentStatus);
     const stepIndex = order.indexOf(stepKey);
-
+    if (currentIndex === -1) return 'upcoming';
     if (stepIndex < currentIndex) return 'completed';
     if (stepIndex === currentIndex) return 'current';
     return 'upcoming';
   };
 
+  const waDigits = settings.phone.replace(/\D/g, '').replace(/^0/, '880');
+
   return (
     <div className="reference-page tracking-reference">
-      <PageIntro page="Track order" eyebrow="YOUR ORDER, AT A GLANCE" title="From our door" accent="to yours." description="Enter your order number and mobile number below to find the latest status of your Ishara order." image="/images/editorial/beauty-campaign.webp" />
+      <PageIntro
+        page="Track order"
+        eyebrow="YOUR ORDER, AT A GLANCE"
+        title="From our door"
+        accent="to yours."
+        description="Enter your order number and mobile number below to check the latest status of your Ishara order."
+        image="/images/editorial/beauty-campaign.webp"
+      />
+
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Search Form */}
         <div className="bg-surface rounded-3xl border border-line p-6 sm:p-8 shadow-xs mb-8">
           <form onSubmit={handleTrack} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -106,7 +141,7 @@ export default function TrackOrderPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. ISH-2610-1234"
+                  placeholder="e.g. ISH-2611-XXXXXX"
                   value={orderNumber}
                   onChange={(e) => setOrderNumber(e.target.value)}
                   className="w-full px-4 py-3 bg-subtle border border-line rounded-xl text-sm uppercase text-ink focus:outline-none focus:border-brand focus:bg-surface"
@@ -139,7 +174,6 @@ export default function TrackOrderPage() {
           </form>
         </div>
 
-        {/* Not Found State */}
         {notFound && (
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center space-y-2">
             <AlertCircle className="w-8 h-8 text-amber-600 mx-auto" />
@@ -150,10 +184,8 @@ export default function TrackOrderPage() {
           </div>
         )}
 
-        {/* Tracking Details View */}
         {result && (
           <div className="bg-surface rounded-3xl border border-line p-6 sm:p-8 shadow-md space-y-8 animate-in fade-in duration-300">
-            {/* Top Details */}
             <div className="flex flex-col sm:flex-row justify-between sm:items-center pb-6 border-b border-line gap-4">
               <div>
                 <span className="text-[11px] text-muted uppercase tracking-wider font-semibold">
@@ -174,13 +206,10 @@ export default function TrackOrderPage() {
               </div>
             </div>
 
-            {/* Courier Tracking Info */}
             {result.trackingCode ? (
               <div className="p-4 rounded-2xl bg-brand-soft border border-brand-soft flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
                 <div>
-                  <p className="font-bold text-ink">
-                    Courier Partner: {result.courierName}
-                  </p>
+                  <p className="font-bold text-ink">Courier Partner: {result.courierName}</p>
                   <p className="text-muted">Tracking Code: {result.trackingCode}</p>
                 </div>
                 <div className="text-left sm:text-right">
@@ -195,19 +224,21 @@ export default function TrackOrderPage() {
               </div>
             )}
 
-            {/* Timeline Stepper */}
             <div className="space-y-6">
-              <h4 className="text-xs font-bold text-ink uppercase tracking-wider">
-                Progress Timeline
-              </h4>
+              <h4 className="text-xs font-bold text-ink uppercase tracking-wider">Progress Timeline</h4>
+
+              {(result.status === 'cancelled' || result.status === 'returned') && (
+                <p role="status" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
+                  This order has been {result.status}.
+                </p>
+              )}
 
               <div className="relative pl-6 space-y-8 border-l-2 border-line">
-                {(result.status === 'cancelled' || result.status === 'returned') && <p role="status" className="font-semibold text-brand-hover">This order has been {result.status}.</p>}
                 {steps.map((step, idx) => {
                   const state = getStepStatus(step.key, result.status);
+                  const event = result.timeline?.find((e) => e.status === step.key);
                   return (
                     <div key={idx} className="relative">
-                      {/* Node Bullet */}
                       <div
                         className={`absolute -left-[31px] top-0 w-6 h-6 rounded-full flex items-center justify-center text-xs transition-colors ${
                           state === 'completed'
@@ -221,14 +252,15 @@ export default function TrackOrderPage() {
                       </div>
 
                       <div>
-                        <h5
-                          className={`text-xs sm:text-sm font-bold ${
-                            state === 'upcoming' ? 'text-muted' : 'text-ink'
-                          }`}
-                        >
+                        <h5 className={`text-xs sm:text-sm font-bold ${state === 'upcoming' ? 'text-muted' : 'text-ink'}`}>
                           {step.title}
                         </h5>
                         <p className="text-[11px] text-muted mt-0.5">{step.desc}</p>
+                        {event && (
+                          <p className="text-[10px] text-brand-ink mt-0.5">
+                            {new Date(event.timestamp).toLocaleString('en-GB')}
+                          </p>
+                        )}
                       </div>
                     </div>
                   );
@@ -236,11 +268,10 @@ export default function TrackOrderPage() {
               </div>
             </div>
 
-            {/* Need Help */}
             <div className="pt-6 border-t border-line flex items-center justify-between text-xs text-muted">
               <span>Need assistance with this parcel?</span>
               <a
-                href="https://wa.me/8801711223344"
+                href={`https://wa.me/${waDigits}`}
                 target="_blank"
                 rel="noreferrer"
                 className="font-bold text-brand-ink hover:underline flex items-center gap-1"
@@ -252,5 +283,13 @@ export default function TrackOrderPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function TrackOrderPage() {
+  return (
+    <Suspense fallback={<div className="p-16 text-center text-sm text-muted">Loading...</div>}>
+      <TrackOrderContent />
+    </Suspense>
   );
 }

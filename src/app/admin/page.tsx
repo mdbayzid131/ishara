@@ -278,8 +278,14 @@ export default function AdminDashboardPage() {
                             ? 'bg-amber-100 text-amber-800'
                             : ord.status === 'confirmed'
                             ? 'bg-blue-100 text-blue-800'
+                            : ord.status === 'processing'
+                            ? 'bg-blue-100 text-blue-800'
                             : ord.status === 'shipped'
                             ? 'bg-purple-100 text-purple-800'
+                            : ord.status === 'returned'
+                            ? 'bg-amber-100 text-amber-800'
+                            : ord.status === 'cancelled'
+                            ? 'bg-rose-100 text-rose-800'
                             : 'bg-emerald-100 text-emerald-800'
                         }`}
                       >

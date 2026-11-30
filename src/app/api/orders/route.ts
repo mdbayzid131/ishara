@@ -7,6 +7,8 @@ import { Product, IProduct, IProductVariant } from '@/models/Product';
 import { Order, IOrder, IOrderItem } from '@/models/Order';
 import { normalizePhone } from '@/lib/phone';
 import { getDeliveryPricing } from '@/lib/store';
+import { resolvePromoDiscount } from '@/lib/promo';
+import { PromoCode } from '@/models/PromoCode';
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 import { checkRateLimit } from '@/lib/security/rateLimit';
 
@@ -18,6 +20,7 @@ const orderItemSchema = z.object({
 
 const createOrderSchema = z.object({
   expectedTotal: z.number().min(0).optional(),
+  promoCode: z.string().max(40).optional(),
   customer: z.object({
     name: z.string().trim().min(2, 'Name must be at least 2 characters'),
     phone: z
@@ -56,7 +59,7 @@ function generateOrderNumber(): string {
 function orderResponse(order: IOrder) {
   return NextResponse.json({ success: true, orderNumber: order.orderNumber, accessToken: order.accessToken, order: {
     orderNumber: order.orderNumber, customer: order.customer, items: order.items,
-    subtotal: order.subtotal, deliveryFee: order.deliveryFee, totalAmount: order.totalAmount,
+    subtotal: order.subtotal, deliveryFee: order.deliveryFee, discount: order.discount || 0, promoCode: order.promoCode || '', totalAmount: order.totalAmount,
     paymentMethod: order.paymentMethod, status: order.status, createdAt: order.createdAt,
   } });
 }
@@ -191,7 +194,22 @@ export async function POST(req: NextRequest) {
       }
 
       const { zone: selectedZoneConfig, deliveryFee } = await getDeliveryPricing(customer.deliveryZone, subtotal);
-      const totalAmount = subtotal + deliveryFee;
+      let discount = 0;
+      let appliedPromoCode: string | undefined;
+      if (parsed.data.promoCode && parsed.data.promoCode.trim()) {
+        const promoRes = await resolvePromoDiscount(parsed.data.promoCode, subtotal, session);
+        if (!promoRes.valid) {
+          throw new Error(`PROMO_INVALID:${promoRes.error || 'Invalid promo code'}`);
+        }
+        discount = promoRes.discount;
+        appliedPromoCode = promoRes.code;
+        await PromoCode.updateOne(
+          { code: appliedPromoCode },
+          { $inc: { usageCount: 1 } },
+          { session }
+        );
+      }
+      const totalAmount = Math.max(0, subtotal - discount) + deliveryFee;
       if (parsed.data.expectedTotal !== undefined && Math.abs(parsed.data.expectedTotal - totalAmount) > 0.01) throw new Error('PRICE_CHANGED');
 
       // Unique Order Number Generation
@@ -219,7 +237,8 @@ export async function POST(req: NextRequest) {
         items: orderItemSnapshots,
         subtotal,
         deliveryFee,
-        discount: 0,
+        discount,
+        promoCode: appliedPromoCode,
         totalAmount,
         paymentMethod: 'COD',
         paymentStatus: 'unpaid',
@@ -248,6 +267,9 @@ export async function POST(req: NextRequest) {
       await session.endSession();
     }
   } catch (error) {
+    if (error instanceof Error && error.message.startsWith('PROMO_INVALID:')) {
+      return NextResponse.json({ error: error.message.slice('PROMO_INVALID:'.length) }, { status: 400 });
+    }
     if (error instanceof Error && error.message === 'PRICE_CHANGED') {
       return NextResponse.json({ error: 'A price or delivery charge changed. Please review the updated total before placing your order.' }, { status: 409 });
     }

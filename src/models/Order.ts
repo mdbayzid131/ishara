@@ -44,6 +44,7 @@ export interface IOrder extends Document {
   subtotal: number;
   deliveryFee: number;
   discount: number;
+  promoCode?: string;
   totalAmount: number;
   paymentMethod: 'COD';
   paymentStatus: 'unpaid' | 'paid' | 'refunded';
@@ -109,6 +110,7 @@ const OrderSchema = new Schema<IOrder>(
     subtotal: { type: Number, required: true, min: 0 },
     deliveryFee: { type: Number, required: true, min: 0 },
     discount: { type: Number, default: 0, min: 0 },
+    promoCode: { type: String, trim: true, uppercase: true },
     totalAmount: { type: Number, required: true, min: 0 },
     paymentMethod: { type: String, default: 'COD' },
     paymentStatus: {

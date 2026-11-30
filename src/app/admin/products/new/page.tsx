@@ -2,8 +2,11 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/product/ProductImage';
 import { useRouter } from 'next/navigation';
+import { useStore } from '@/context/StoreContext';
+import { CATEGORIES } from '@/data/mockProducts';
+import { STUDIO_CATEGORIES } from '@/data/studioCollection';
 import {
   ArrowLeft,
   Save,
@@ -20,21 +23,25 @@ interface VariantInput {
   price: number;
 }
 
-const DEFAULT_CATEGORIES = [
-  { name: 'Handbags & Purses', slug: 'handbags' },
-  { name: 'Fine Jewelry', slug: 'jewelry' },
-  { name: 'Beauty & Skincare Gadgets', slug: 'beauty-devices' },
-  { name: 'Designer Sunglasses', slug: 'sunglasses' },
-  { name: 'Wallets & Clutches', slug: 'wallets' },
+const FALLBACK_CATEGORIES = [
+  ...STUDIO_CATEGORIES.map((c) => ({ name: c.name, slug: c.slug })),
+  ...CATEGORIES.map((c) => ({ name: c.name, slug: c.slug })),
 ];
 
 export default function NewProductPage() {
   const router = useRouter();
+  const { categories: liveCategories } = useStore();
+  const categoryOptions = liveCategories.length
+    ? liveCategories.map((c) => ({ name: c.name, slug: c.slug }))
+    : FALLBACK_CATEGORIES;
 
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [sku, setSku] = useState('');
-  const [categorySlug, setCategorySlug] = useState('handbags');
+  const [categorySlug, setCategorySlug] = useState(categoryOptions[0]?.slug || 'handbags');
+  const activeCategorySlug = categoryOptions.some((c) => c.slug === categorySlug)
+    ? categorySlug
+    : categoryOptions[0]?.slug || '';
   const [basePrice, setBasePrice] = useState<number | ''>('');
   const [compareAtPrice, setCompareAtPrice] = useState<number | ''>('');
   const [totalStock, setTotalStock] = useState<number>(20);
@@ -131,7 +138,7 @@ export default function NewProductPage() {
 
     try {
       const categoryObj =
-        DEFAULT_CATEGORIES.find((c) => c.slug === categorySlug) || DEFAULT_CATEGORIES[0];
+        categoryOptions.find((c) => c.slug === activeCategorySlug) || categoryOptions[0];
 
       const payload = {
         title: title.trim(),
@@ -270,11 +277,11 @@ export default function NewProductPage() {
                 Category *
               </label>
               <select
-                value={categorySlug}
+                value={activeCategorySlug}
                 onChange={(e) => setCategorySlug(e.target.value)}
                 className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-medium text-ink focus:outline-none focus:border-brand cursor-pointer"
               >
-                {DEFAULT_CATEGORIES.map((c) => (
+                {categoryOptions.map((c) => (
                   <option key={c.slug} value={c.slug}>
                     {c.name}
                   </option>
