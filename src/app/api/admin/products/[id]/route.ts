@@ -3,11 +3,13 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import { connectToDatabase } from '@/lib/db/connect';
 import { Product } from '@/models/Product';
+import { Order } from '@/models/Order';
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 
 const updateProductSchema = z.object({
   title: z.string().trim().min(2).optional(),
   slug: z.string().trim().min(2).transform((v) => v.toLowerCase()).optional(),
+  sku: z.string().trim().optional(),
   shortDescription: z.string().optional(),
   description: z.string().optional(),
   category: z.string().min(1).optional(),
@@ -25,9 +27,9 @@ const updateProductSchema = z.object({
   variants: z
     .array(
       z.object({
-        sku: z.string().min(1),
-        name: z.string().min(1),
-        price: z.union([z.number().min(0), z.null()]).optional(),
+        sku: z.string().trim().min(1),
+        name: z.string().trim().min(1),
+        price: z.union([z.number().positive(), z.null()]).optional(),
         stock: z.number().int().min(0),
       })
     )
@@ -64,22 +66,52 @@ export async function PATCH(
       if (!existing) return NextResponse.json({ error: 'Product not found' }, { status: 404 });
       const updateData: Record<string, unknown> = { ...parsed.data };
       const unsetData: Record<string, 1> = {};
+      const effectiveBasePrice = parsed.data.basePrice ?? existing.basePrice;
       if (parsed.data.compareAtPrice === null) {
         delete updateData.compareAtPrice;
         unsetData.compareAtPrice = 1;
+      } else if (
+        parsed.data.compareAtPrice !== undefined &&
+        parsed.data.compareAtPrice <= effectiveBasePrice
+      ) {
+        return NextResponse.json(
+          { error: 'Compare-at price must be greater than the regular base price.' },
+          { status: 400 }
+        );
       }
-      if (parsed.data.variants) {
+
+      if (parsed.data.hasVariants === false) {
+        updateData.hasVariants = false;
+        updateData.variants = [];
+      } else if (parsed.data.variants) {
+        if (parsed.data.hasVariants === true && parsed.data.variants.length === 0) {
+          return NextResponse.json(
+            { error: 'Add at least one variant option, or turn off Has Variants.' },
+            { status: 400 }
+          );
+        }
+        const skuSet = new Set(parsed.data.variants.map((v) => v.sku.trim().toLowerCase()));
+        if (skuSet.size !== parsed.data.variants.length) {
+          return NextResponse.json(
+            { error: 'Each variant must have a unique SKU.' },
+            { status: 400 }
+          );
+        }
         updateData.variants = parsed.data.variants.map((variant) => {
           const prev = existing.variants.find((previous) => previous.sku === variant.sku);
           const merged = { ...prev, ...variant };
           if (variant.price === null) delete merged.price;
           return merged;
         });
-      }
-
-      // If variants are provided, recompute totalStock
-      if (parsed.data.variants && parsed.data.variants.length > 0) {
-        updateData.totalStock = parsed.data.variants.reduce((acc, v) => acc + (v.stock || 0), 0);
+        updateData.hasVariants = parsed.data.variants.length > 0;
+        if (parsed.data.variants.length > 0) {
+          updateData.totalStock = parsed.data.variants.reduce((acc, v) => acc + (v.stock || 0), 0);
+        }
+      } else if (parsed.data.hasVariants === true && (!existing.variants || existing.variants.length === 0)) {
+        return NextResponse.json(
+          { error: 'Add at least one variant option before enabling Has Variants.' },
+          { status: 400 }
+        );
       }
 
       const mongoUpdate: Record<string, unknown> = { $set: updateData };
@@ -119,10 +151,32 @@ export async function DELETE(
     }
 
     const { id } = await context.params;
+    const permanent = new URL(req.url).searchParams.get('permanent') === '1';
     const db = await connectToDatabase();
     if (db) {
       const isObjectId = mongoose.Types.ObjectId.isValid(id);
       const query = isObjectId ? { _id: id } : { slug: id };
+
+      if (permanent) {
+        const existing = await Product.findOne(query).lean();
+        if (!existing) {
+          return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+        }
+        const hasOrders = await Order.exists({
+          'items.productId': { $in: [String(existing._id), existing.slug] },
+        });
+        if (hasOrders) {
+          return NextResponse.json(
+            {
+              error:
+                'This product has existing orders, so it cannot be permanently deleted. Archive it instead to preserve order and restock history.',
+            },
+            { status: 409 }
+          );
+        }
+        await Product.deleteOne({ _id: existing._id });
+        return NextResponse.json({ success: true, message: 'Product permanently deleted.' });
+      }
 
       // Retain inventory identity so existing orders can still be returned/cancelled.
       const archived = await Product.findOneAndUpdate(query, { $set: { status: 'archived' } }, { runValidators: true });

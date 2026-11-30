@@ -17,6 +17,7 @@ import {
   Save,
   Archive,
   Trash2,
+  RotateCcw,
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { CATEGORIES } from '@/data/mockProducts';
@@ -27,11 +28,20 @@ export default function AdminProductsPage() {
   const categoryOptions = categories.length ? categories : CATEGORIES;
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft' | 'archived'>('all');
+  const [tableFeedback, setTableFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [pendingAction, setPendingAction] = useState<{
+    type: 'archive' | 'delete';
+    product: Product;
+  } | null>(null);
+  const [isActionSubmitting, setIsActionSubmitting] = useState(false);
+  const [actionModalError, setActionModalError] = useState('');
 
   // Full Edit Modal state
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editSlug, setEditSlug] = useState('');
+  const [editSku, setEditSku] = useState('');
   const [editCategorySlug, setEditCategorySlug] = useState('');
   const [editBasePrice, setEditBasePrice] = useState<number>(0);
   const [editCompareAtPrice, setEditCompareAtPrice] = useState<string>('');
@@ -43,6 +53,7 @@ export default function AdminProductsPage() {
   const [newImageUrl, setNewImageUrl] = useState('');
   const [editTotalStock, setEditTotalStock] = useState<number>(0);
   const [editStatus, setEditStatus] = useState<string>('published');
+  const [editHasVariants, setEditHasVariants] = useState(false);
   const [editVariants, setEditVariants] = useState<ProductVariant[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -54,6 +65,7 @@ export default function AdminProductsPage() {
     page: String(page),
     q: searchTerm,
     category: selectedCategory,
+    status: statusFilter,
   });
   const {
     data,
@@ -69,6 +81,7 @@ export default function AdminProductsPage() {
     setEditingProduct(prod);
     setEditTitle(prod.title || '');
     setEditSlug(prod.slug || '');
+    setEditSku(prod.sku || '');
     setEditCategorySlug(prod.categorySlug || categoryOptions[0]?.slug || 'handbags');
     setEditBasePrice(prod.basePrice || 0);
     setEditCompareAtPrice(prod.compareAtPrice ? String(prod.compareAtPrice) : '');
@@ -80,8 +93,25 @@ export default function AdminProductsPage() {
     setNewImageUrl('');
     setEditTotalStock(prod.totalStock);
     setEditStatus(prod.status || 'published');
-    setEditVariants(prod.variants ? JSON.parse(JSON.stringify(prod.variants)) : []);
+    const existingVariants = prod.variants ? JSON.parse(JSON.stringify(prod.variants)) : [];
+    setEditHasVariants(Boolean(prod.hasVariants && existingVariants.length > 0));
+    setEditVariants(existingVariants);
     setFeedbackMsg(null);
+  };
+
+  const handleAddEditVariant = () => {
+    const baseSku = editSku.trim() || editSlug.trim().slice(0, 6).toUpperCase() || 'SKU';
+    setEditVariants((prev) => [
+      ...prev,
+      {
+        id: `new-${Date.now()}-${prev.length + 1}`,
+        name: `Option ${prev.length + 1}`,
+        sku: `${baseSku}-${prev.length + 1}`,
+        attributes: {},
+        stock: 10,
+        price: undefined,
+      },
+    ]);
   };
 
   const handleSaveProductEdit = async () => {
@@ -91,16 +121,40 @@ export default function AdminProductsPage() {
       return;
     }
 
+    const parsedCompare = editCompareAtPrice.trim() ? Number(editCompareAtPrice) : null;
+    if (parsedCompare !== null && parsedCompare > 0 && parsedCompare <= Number(editBasePrice)) {
+      setFeedbackMsg({ type: 'error', text: 'Compare-at price must be greater than base price.' });
+      return;
+    }
+
+    if (editHasVariants) {
+      if (editVariants.length === 0) {
+        setFeedbackMsg({
+          type: 'error',
+          text: 'Please add at least one variant option, or uncheck Has Variants.',
+        });
+        return;
+      }
+      if (editVariants.some((v) => !v.name?.trim() || !v.sku?.trim())) {
+        setFeedbackMsg({ type: 'error', text: 'Every variant must have both a Name and a SKU.' });
+        return;
+      }
+      const skuSet = new Set(editVariants.map((v) => v.sku.trim().toLowerCase()));
+      if (skuSet.size !== editVariants.length) {
+        setFeedbackMsg({ type: 'error', text: 'Each variant must have a unique SKU.' });
+        return;
+      }
+    }
+
     setIsSaving(true);
     setFeedbackMsg(null);
 
     const calculatedStock =
-      editVariants.length > 0
-        ? editVariants.reduce((sum, v) => sum + (v.stock || 0), 0)
+      editHasVariants && editVariants.length > 0
+        ? editVariants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0)
         : editTotalStock;
 
     const selectedCat = categoryOptions.find((c) => c.slug === editCategorySlug);
-    const parsedCompare = editCompareAtPrice.trim() ? Number(editCompareAtPrice) : null;
 
     try {
       const targetId = editingProduct.id || editingProduct.slug;
@@ -110,6 +164,7 @@ export default function AdminProductsPage() {
         body: JSON.stringify({
           title: editTitle.trim(),
           slug: editSlug.trim().toLowerCase(),
+          sku: editSku.trim(),
           category: selectedCat?.name || editingProduct.category,
           categorySlug: selectedCat?.slug || editCategorySlug,
           basePrice: Number(editBasePrice),
@@ -121,12 +176,15 @@ export default function AdminProductsPage() {
           images: editImages,
           status: editStatus,
           totalStock: calculatedStock,
-          variants: editVariants.map((v) => ({
-            sku: v.sku,
-            name: v.name,
-            stock: Number(v.stock),
-            price: v.price !== undefined && v.price !== null ? Number(v.price) : null,
-          })),
+          hasVariants: editHasVariants,
+          variants: editHasVariants
+            ? editVariants.map((v) => ({
+                sku: v.sku.trim(),
+                name: v.name.trim(),
+                stock: Math.max(0, Number(v.stock) || 0),
+                price: v.price !== undefined && v.price !== null && Number(v.price) > 0 ? Number(v.price) : null,
+              }))
+            : [],
         }),
       });
 
@@ -149,17 +207,68 @@ export default function AdminProductsPage() {
     }
   };
 
-  const handleArchiveProduct = async (prod: Product) => {
-    if (!confirm(`Archive "${prod.title}"? It will be hidden from customers while preserving order history.`)) {
-      return;
-    }
+  const handleArchiveProduct = (prod: Product) => {
+    setActionModalError('');
+    setPendingAction({ type: 'archive', product: prod });
+  };
+
+  const handleRestoreProduct = async (prod: Product) => {
+    setTableFeedback(null);
     try {
-      const res = await fetch(`/api/admin/products/${prod.id || prod.slug}`, { method: 'DELETE' });
+      const res = await fetch(`/api/admin/products/${prod.id || prod.slug}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'published' }),
+      });
+      const resData = await res.json();
       if (res.ok) {
+        setTableFeedback({ type: 'success', text: `"${prod.title}" is now Published (Live in Store).` });
         fetchProducts();
+      } else {
+        setTableFeedback({ type: 'error', text: resData.error || 'Could not publish product.' });
       }
     } catch (err) {
       console.error(err);
+      setTableFeedback({ type: 'error', text: 'Network error while publishing product.' });
+    }
+  };
+
+  const handleDeleteProduct = (prod: Product) => {
+    setActionModalError('');
+    setPendingAction({ type: 'delete', product: prod });
+  };
+
+  const handleConfirmPendingAction = async () => {
+    if (!pendingAction) return;
+    const { type, product } = pendingAction;
+    setIsActionSubmitting(true);
+    setActionModalError('');
+    setTableFeedback(null);
+    try {
+      const url =
+        type === 'delete'
+          ? `/api/admin/products/${product.id || product.slug}?permanent=1`
+          : `/api/admin/products/${product.id || product.slug}`;
+      const res = await fetch(url, { method: 'DELETE' });
+      const resData = await res.json();
+      if (res.ok) {
+        setPendingAction(null);
+        setTableFeedback({
+          type: 'success',
+          text:
+            type === 'delete'
+              ? `"${product.title}" permanently deleted.`
+              : `"${product.title}" moved to Archive.`,
+        });
+        fetchProducts();
+      } else {
+        setActionModalError(resData.error || `Could not ${type} product.`);
+      }
+    } catch (err) {
+      console.error(err);
+      setActionModalError(`Network error while trying to ${type} product.`);
+    } finally {
+      setIsActionSubmitting(false);
     }
   };
 
@@ -213,25 +322,68 @@ export default function AdminProductsPage() {
           <Search className="w-4 h-4 text-muted absolute left-3 top-3" />
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <Filter className="w-4 h-4 text-muted" />
-          <select
-            value={selectedCategory}
-            onChange={(e) => {
-              setSelectedCategory(e.target.value);
-              setPage(1);
-            }}
-            className="bg-page border border-line text-xs py-2 px-3 rounded-xl font-medium text-ink focus:outline-none focus:border-brand cursor-pointer"
-          >
-            <option value="all">All Categories</option>
-            {categoryOptions.map((cat) => (
-              <option key={cat.id || cat.slug} value={cat.slug}>
-                {cat.name}
-              </option>
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+          <div className="flex items-center gap-1.5">
+            {(['all', 'published', 'draft', 'archived'] as const).map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => {
+                  setStatusFilter(st);
+                  setPage(1);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all cursor-pointer ${
+                  statusFilter === st
+                    ? 'bg-brand text-on-primary shadow-xs'
+                    : 'bg-page text-muted hover:bg-surface border border-line'
+                }`}
+              >
+                {st}
+              </button>
             ))}
-          </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Filter className="w-4 h-4 text-muted" />
+            <select
+              value={selectedCategory}
+              onChange={(e) => {
+                setSelectedCategory(e.target.value);
+                setPage(1);
+              }}
+              className="bg-page border border-line text-xs py-2 px-3 rounded-xl font-medium text-ink focus:outline-none focus:border-brand cursor-pointer"
+            >
+              <option value="all">All Categories</option>
+              {categoryOptions.map((cat) => (
+                <option key={cat.id || cat.slug} value={cat.slug}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
+
+      {tableFeedback && (
+        <div
+          role="status"
+          className={`p-3.5 rounded-2xl border text-xs font-semibold flex items-center justify-between ${
+            tableFeedback.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-red-50 border-red-200 text-red-800'
+          }`}
+        >
+          <span>{tableFeedback.text}</span>
+          <button
+            type="button"
+            onClick={() => setTableFeedback(null)}
+            className="p-1 rounded-lg hover:bg-surface/60"
+            aria-label="Dismiss"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {listError && (
         <div role="alert" className="p-4 border border-line rounded-xl text-sm">
@@ -288,7 +440,7 @@ export default function AdminProductsPage() {
                       <div>
                         <h4 className="font-bold text-ink max-w-xs truncate">{p.title}</h4>
                         <span className="text-[11px] text-muted">
-                          SKU: {p.variants && p.variants[0]?.sku ? p.variants[0].sku : p.slug}
+                          SKU: {p.sku || (p.variants && p.variants[0]?.sku ? p.variants[0].sku : p.slug)}
                         </span>
                       </div>
                     </div>
@@ -338,7 +490,7 @@ export default function AdminProductsPage() {
                     })()}
                   </td>
                   <td className="py-4 px-6 text-right">
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-1.5">
                       <button
                         onClick={() => handleOpenEdit(p)}
                         className="px-3 py-1.5 rounded-xl border border-line hover:text-brand-ink hover:bg-page font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
@@ -346,15 +498,31 @@ export default function AdminProductsPage() {
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>Edit</span>
                       </button>
+                      {p.status !== 'published' && (
+                        <button
+                          onClick={() => handleRestoreProduct(p)}
+                          title="Restore / Publish to Store"
+                          className="p-1.5 rounded-xl border border-line text-emerald-700 hover:bg-emerald-50 cursor-pointer transition-colors"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                       {p.status !== 'archived' && (
                         <button
                           onClick={() => handleArchiveProduct(p)}
-                          title="Archive product"
-                          className="p-1.5 rounded-xl border border-line text-muted hover:text-rose-600 hover:bg-rose-50 cursor-pointer transition-colors"
+                          title="Archive product (hide safely)"
+                          className="p-1.5 rounded-xl border border-line text-muted hover:text-amber-700 hover:bg-amber-50 cursor-pointer transition-colors"
                         >
                           <Archive className="w-3.5 h-3.5" />
                         </button>
                       )}
+                      <button
+                        onClick={() => handleDeleteProduct(p)}
+                        title="Permanently delete (only if no orders exist)"
+                        className="p-1.5 rounded-xl border border-line text-muted hover:text-red-700 hover:bg-red-50 cursor-pointer transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -415,6 +583,17 @@ export default function AdminProductsPage() {
                     type="text"
                     value={editSlug}
                     onChange={(e) => setEditSlug(e.target.value.toLowerCase())}
+                    className="w-full bg-page border border-line rounded-xl px-3 py-2 text-xs font-mono text-ink focus:outline-none focus:border-brand"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-ink block mb-1">Product SKU</label>
+                  <input
+                    type="text"
+                    placeholder="ISH-HB-001"
+                    value={editSku}
+                    onChange={(e) => setEditSku(e.target.value)}
                     className="w-full bg-page border border-line rounded-xl px-3 py-2 text-xs font-mono text-ink focus:outline-none focus:border-brand"
                   />
                 </div>
@@ -556,27 +735,80 @@ export default function AdminProductsPage() {
               </div>
 
               {/* Variants Stock & Price Editor */}
-              {editVariants && editVariants.length > 0 ? (
-                <div className="space-y-3">
-                  <label className="text-xs font-bold text-ink block">
-                    Variant Stock & Price Overrides
+              <div className="space-y-3 border-t border-line pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <label className="text-xs font-bold text-ink block">
+                      Inventory & Product Variants
+                    </label>
+                    <p className="text-[11px] text-muted">
+                      {editHasVariants
+                        ? `Total Stock across ${editVariants.length} variants: ${editVariants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0)} units (set stock to 0 to mark Sold Out, or remove unused options)`
+                        : 'Single stock quantity for this product'}
+                    </p>
+                  </div>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editHasVariants}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setEditHasVariants(checked);
+                        if (checked && editVariants.length === 0) {
+                          handleAddEditVariant();
+                        }
+                      }}
+                      className="w-4 h-4 accent-brand"
+                    />
+                    <span className="text-xs font-bold text-ink">Has Variants</span>
                   </label>
-                  <div className="space-y-2 border border-line rounded-2xl p-3 bg-page/50 max-h-52 overflow-y-auto">
-                    {editVariants.map((v, idx) => (
-                      <div
-                        key={v.sku || idx}
-                        className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-surface rounded-xl border border-line"
-                      >
-                        <div className="min-w-0 pr-2">
-                          <span className="font-bold text-xs text-ink block truncate">{v.name}</span>
-                          <span className="text-[11px] font-mono text-muted">{v.sku}</span>
-                        </div>
-                        <div className="flex items-center gap-3 shrink-0">
-                          <div className="flex items-center gap-1">
-                            <label className="text-[11px] text-muted">Price:</label>
+                </div>
+
+                {editHasVariants ? (
+                  <div className="space-y-2.5 border border-line rounded-2xl p-3 bg-page/50">
+                    <div className="space-y-2 max-h-60 overflow-y-auto">
+                      {editVariants.map((v, idx) => (
+                        <div
+                          key={v.id || idx}
+                          className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-2.5 bg-surface rounded-xl border border-line"
+                        >
+                          <div className="sm:col-span-4">
+                            <label className="text-[10px] font-bold uppercase text-muted block mb-1">
+                              Variant Name
+                            </label>
+                            <input
+                              type="text"
+                              value={v.name}
+                              onChange={(e) =>
+                                setEditVariants((prev) =>
+                                  prev.map((item, i) => (i === idx ? { ...item, name: e.target.value } : item))
+                                )
+                              }
+                              className="w-full px-2.5 py-1.5 bg-page border border-line rounded-lg text-xs font-semibold text-ink focus:outline-none focus:border-brand"
+                            />
+                          </div>
+                          <div className="sm:col-span-3">
+                            <label className="text-[10px] font-bold uppercase text-muted block mb-1">
+                              SKU
+                            </label>
+                            <input
+                              type="text"
+                              value={v.sku}
+                              onChange={(e) =>
+                                setEditVariants((prev) =>
+                                  prev.map((item, i) => (i === idx ? { ...item, sku: e.target.value } : item))
+                                )
+                              }
+                              className="w-full px-2.5 py-1.5 bg-page border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:border-brand"
+                            />
+                          </div>
+                          <div className="sm:col-span-2">
+                            <label className="text-[10px] font-bold uppercase text-muted block mb-1">
+                              Price
+                            </label>
                             <input
                               type="number"
-                              min="0"
+                              min="1"
                               placeholder={String(editBasePrice)}
                               value={v.price ?? ''}
                               onChange={(e) => {
@@ -587,43 +819,65 @@ export default function AdminProductsPage() {
                                   )
                                 );
                               }}
-                              className="w-20 px-2 py-1 bg-page border border-line rounded-lg text-xs font-bold text-center text-ink focus:outline-none focus:border-brand"
+                              className="w-full px-2 py-1.5 bg-page border border-line rounded-lg text-xs font-bold text-center text-ink focus:outline-none focus:border-brand"
                             />
                           </div>
-                          <div className="flex items-center gap-1">
-                            <label className="text-[11px] text-muted">Stock:</label>
+                          <div className="sm:col-span-2">
+                            <label className="text-[10px] font-bold uppercase text-muted block mb-1">
+                              Stock
+                            </label>
                             <input
                               type="number"
                               min="0"
                               value={v.stock}
                               onChange={(e) => {
-                                const val = Math.max(0, parseInt(e.target.value) || 0);
+                                const val = Math.max(0, parseInt(e.target.value, 10) || 0);
                                 setEditVariants((prev) =>
                                   prev.map((item, i) => (i === idx ? { ...item, stock: val } : item))
                                 );
                               }}
-                              className="w-16 px-2 py-1 bg-page border border-line rounded-lg text-xs font-bold text-center text-ink focus:outline-none focus:border-brand"
+                              className="w-full px-2 py-1.5 bg-page border border-line rounded-lg text-xs font-bold text-center text-ink focus:outline-none focus:border-brand"
                             />
                           </div>
+                          <div className="sm:col-span-1 flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditVariants((prev) => prev.filter((_, i) => i !== idx))
+                              }
+                              title="Remove variant option"
+                              className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAddEditVariant}
+                      className="px-3.5 py-2 bg-surface border border-line hover:bg-page text-xs font-bold text-brand-ink rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Variant Option</span>
+                    </button>
                   </div>
-                </div>
-              ) : (
-                <div>
-                  <label className="text-xs font-bold text-ink block mb-1">
-                    Available Stock Count
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={editTotalStock}
-                    onChange={(e) => setEditTotalStock(Math.max(0, parseInt(e.target.value) || 0))}
-                    className="w-full px-3 py-2 bg-page border border-line rounded-xl text-xs font-bold text-ink focus:outline-none focus:border-brand"
-                  />
-                </div>
-              )}
+                ) : (
+                  <div>
+                    <label className="text-xs font-bold text-ink block mb-1">
+                      Available Stock Count
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={editTotalStock}
+                      onChange={(e) => setEditTotalStock(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                      className="w-full px-3 py-2 bg-page border border-line rounded-xl text-xs font-bold text-ink focus:outline-none focus:border-brand"
+                    />
+                  </div>
+                )}
+              </div>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
@@ -641,6 +895,97 @@ export default function AdminProductsPage() {
                 >
                   <Save className="w-4 h-4" />
                   <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Custom Archive / Delete Confirmation Modal */}
+      {pendingAction && (
+        <div className="fixed inset-0 z-50 bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface w-full max-w-md rounded-3xl shadow-2xl border border-line overflow-hidden">
+            <div className="p-5 bg-page border-b border-line flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center border ${
+                    pendingAction.type === 'delete'
+                      ? 'bg-red-50 border-red-200 text-red-700'
+                      : 'bg-amber-50 border-amber-200 text-amber-700'
+                  }`}
+                >
+                  {pendingAction.type === 'delete' ? (
+                    <Trash2 className="w-4 h-4" />
+                  ) : (
+                    <Archive className="w-4 h-4" />
+                  )}
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-ink">
+                    {pendingAction.type === 'delete' ? 'Permanently Delete Product' : 'Archive Product'}
+                  </h3>
+                  <p className="text-[11px] text-muted truncate max-w-[260px]">
+                    {pendingAction.product.title}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isActionSubmitting}
+                onClick={() => setPendingAction(null)}
+                className="p-1.5 text-muted hover:text-ink rounded-xl transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              {pendingAction.type === 'archive' ? (
+                <p className="text-xs text-muted leading-relaxed">
+                  Archiving <strong className="text-ink">{pendingAction.product.title}</strong> hides it
+                  from the public store while preserving order &amp; stock history. You can restore it to
+                  live anytime.
+                </p>
+              ) : (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs leading-relaxed">
+                  This will permanently remove{' '}
+                  <strong>{pendingAction.product.title}</strong> from the database and cannot be undone.
+                  Products that already have customer orders cannot be deleted (archive them instead).
+                </div>
+              )}
+
+              {actionModalError && (
+                <p role="alert" className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
+                  {actionModalError}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={isActionSubmitting}
+                  onClick={() => setPendingAction(null)}
+                  className="px-4 py-2 bg-page hover:bg-subtle border border-line text-ink text-xs font-bold rounded-xl transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isActionSubmitting}
+                  onClick={handleConfirmPendingAction}
+                  className={`px-4 py-2 text-on-primary text-xs font-bold rounded-xl transition-colors shadow-xs ${
+                    pendingAction.type === 'delete'
+                      ? 'bg-red-700 hover:bg-red-800'
+                      : 'bg-brand hover:bg-brand-hover'
+                  }`}
+                >
+                  {isActionSubmitting
+                    ? 'Processing...'
+                    : pendingAction.type === 'delete'
+                    ? 'Delete Permanently'
+                    : 'Move to Archive'}
                 </button>
               </div>
             </div>

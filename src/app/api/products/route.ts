@@ -85,6 +85,47 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: result.error.format() }, { status: 400 });
     }
 
+    const payload = { ...result.data };
+    payload.slug = payload.slug.trim().toLowerCase();
+
+    if (payload.compareAtPrice !== undefined && payload.compareAtPrice <= payload.basePrice) {
+      return NextResponse.json(
+        { error: 'Compare-at price must be greater than the regular price.' },
+        { status: 400 }
+      );
+    }
+
+    if (payload.hasVariants) {
+      const cleanedVariants = payload.variants.map((v) => ({
+        ...v,
+        sku: v.sku.trim(),
+        name: v.name.trim(),
+      }));
+      if (cleanedVariants.length === 0) {
+        return NextResponse.json(
+          { error: 'Please add at least one variant option, or disable Has Variants.' },
+          { status: 400 }
+        );
+      }
+      if (cleanedVariants.some((v) => !v.sku || !v.name)) {
+        return NextResponse.json(
+          { error: 'Every variant must have both a Name and a SKU.' },
+          { status: 400 }
+        );
+      }
+      const skuSet = new Set(cleanedVariants.map((v) => v.sku.toLowerCase()));
+      if (skuSet.size !== cleanedVariants.length) {
+        return NextResponse.json(
+          { error: 'Each variant must have a unique SKU.' },
+          { status: 400 }
+        );
+      }
+      payload.variants = cleanedVariants;
+      payload.totalStock = cleanedVariants.reduce((sum, v) => sum + (v.stock || 0), 0);
+    } else {
+      payload.variants = [];
+    }
+
     const db = await connectToDatabase();
     if (!db) {
       return NextResponse.json(
@@ -93,9 +134,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const newProduct = await Product.create(result.data);
+    const newProduct = await Product.create(payload);
     return NextResponse.json({ success: true, product: newProduct }, { status: 201 });
   } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 11000) {
+      return NextResponse.json({ error: 'A product with this URL slug already exists.' }, { status: 409 });
+    }
     console.error('Products POST error:', error);
     return NextResponse.json(
       { error: 'Failed to create product' },

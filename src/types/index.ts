@@ -26,6 +26,7 @@ export interface Product {
   status?: 'draft' | 'published' | 'archived';
   id: string;
   slug: string;
+  sku?: string;
   title: string;
   shortDescription: string;
   description: string;

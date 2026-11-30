@@ -129,9 +129,28 @@ export default function NewProductPage() {
       setErrorMsg('Please specify a valid base price in BDT.');
       return;
     }
+    if (compareAtPrice && Number(compareAtPrice) <= Number(basePrice)) {
+      setErrorMsg('Compare-at price must be greater than the regular price.');
+      return;
+    }
     if (imageUrls.length === 0) {
       setErrorMsg('Please provide at least one product image URL.');
       return;
+    }
+    if (hasVariants) {
+      if (variants.length === 0) {
+        setErrorMsg('Please add at least one variant option, or uncheck Has Variants.');
+        return;
+      }
+      if (variants.some((v) => !v.name.trim() || !v.sku.trim())) {
+        setErrorMsg('Every variant must have both a Variant Name and a SKU.');
+        return;
+      }
+      const skuSet = new Set(variants.map((v) => v.sku.trim().toLowerCase()));
+      if (skuSet.size !== variants.length) {
+        setErrorMsg('Each variant must have a unique SKU.');
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -353,7 +372,7 @@ export default function NewProductPage() {
                 min={0}
                 disabled={hasVariants}
                 value={totalStock}
-                onChange={(e) => setTotalStock(Number(e.target.value))}
+                onChange={(e) => setTotalStock(Math.max(0, parseInt(e.target.value, 10) || 0))}
                 className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm font-bold text-ink focus:outline-none focus:border-brand disabled:opacity-50"
               />
               {hasVariants && (
@@ -455,7 +474,16 @@ export default function NewProductPage() {
               <input
                 type="checkbox"
                 checked={hasVariants}
-                onChange={(e) => setHasVariants(e.target.checked)}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setHasVariants(checked);
+                  if (checked && variants.length === 0) {
+                    const defaultSku = `${sku.trim() ? sku.trim() + '-' : 'SKU-'}1`;
+                    setVariants([
+                      { name: 'Option 1', sku: defaultSku, stock: 10, price: Number(basePrice) || 0 },
+                    ]);
+                  }
+                }}
                 className="w-4 h-4 accent-brand"
               />
               <span className="text-xs font-bold text-ink">Has Variants</span>
@@ -502,7 +530,7 @@ export default function NewProductPage() {
                       min={0}
                       value={v.stock}
                       onChange={(e) =>
-                        handleVariantChange(idx, 'stock', Number(e.target.value))
+                        handleVariantChange(idx, 'stock', Math.max(0, parseInt(e.target.value, 10) || 0))
                       }
                       className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs"
                     />
@@ -592,7 +620,15 @@ export default function NewProductPage() {
             className="px-8 py-3 bg-brand hover:bg-brand-hover disabled:opacity-50 text-on-primary text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
           >
             <Save className="w-4 h-4" />
-            <span>{isSubmitting ? 'Saving Product...' : 'Publish Product to Store'}</span>
+            <span>
+              {isSubmitting
+                ? 'Saving Product...'
+                : status === 'draft'
+                ? 'Save Product as Draft'
+                : status === 'archived'
+                ? 'Save Product as Archived'
+                : 'Publish Product to Store'}
+            </span>
           </button>
         </div>
       </form>
