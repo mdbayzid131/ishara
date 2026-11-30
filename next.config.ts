@@ -32,6 +32,9 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    agentUpgrade: 'security',
+  },
   turbopack: {
     rules: {
       "*.css": {
