@@ -49,7 +49,7 @@ export async function seedDatabase() {
           slug: cat.slug,
           description: cat.description,
           image: cat.image,
-          itemCount: cat.itemCount,
+          itemCount: PRODUCTS.filter((p) => p.categorySlug === cat.slug).length,
           isFeatured: cat.isFeatured ?? true,
           isActive: true,
         },

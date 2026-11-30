@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Image from '@/components/product/ProductImage';
 import { Plus, Edit3, Trash2, X, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
-import { CATEGORIES } from '@/data/mockProducts';
 
 interface CategoryItem {
   _id?: string;
@@ -16,8 +15,8 @@ interface CategoryItem {
 }
 
 export default function AdminCategoriesPage() {
-  const [categories, setCategories] = useState<CategoryItem[]>(CATEGORIES);
-  const [isLoading, setIsLoading] = useState(false);
+  const [categories, setCategories] = useState<CategoryItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Modal states
@@ -34,7 +33,7 @@ export default function AdminCategoriesPage() {
   const fetchCategories = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch('/api/categories');
+      const res = await fetch('/api/categories?includeUnpublished=1');
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.categories) {
@@ -50,9 +49,9 @@ export default function AdminCategoriesPage() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/categories').then((res) => res.json()).then((data) => {
+    fetch('/api/categories?includeUnpublished=1').then((res) => res.json()).then((data) => {
       if (active && data.success) setCategories(data.categories);
-    }).catch(() => { if (active) setFeedback({ type: 'error', text: 'Could not load categories. Please retry.' }); });
+    }).catch(() => { if (active) setFeedback({ type: 'error', text: 'Could not load categories. Please retry.' }); }).finally(() => { if (active) setIsLoading(false); });
     return () => { active = false; };
   }, []);
 

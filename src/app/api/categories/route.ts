@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { connectToDatabase } from '@/lib/db/connect';
 import { Category } from '@/models/Category';
-import { CATEGORIES } from '@/data/mockProducts';
-import { STUDIO_CATEGORIES } from '@/data/studioCollection';
+import { Product } from '@/models/Product';
+import { CATEGORIES, PRODUCTS } from '@/data/mockProducts';
+import { STUDIO_CATEGORIES, STUDIO_PRODUCTS } from '@/data/studioCollection';
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 
 const categorySchema = z.object({
@@ -14,14 +15,55 @@ const categorySchema = z.object({
   isFeatured: z.boolean().default(false),
 });
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const { searchParams } = new URL(req.url);
     const db = await connectToDatabase();
     if (db) {
-      const categories = await Category.find({ isActive: true }).sort({ sortOrder: 1 }).lean();
-      return NextResponse.json({ success: true, categories: categories.map((category) => ({ ...category, id: String(category._id) })) });
+      const adminToken = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
+      const includeUnpublished = Boolean(
+        searchParams.get('includeUnpublished') === '1' &&
+          adminToken &&
+          verifyAdminToken(adminToken)
+      );
+      const productMatch = includeUnpublished
+        ? { status: { $ne: 'archived' as const } }
+        : { status: 'published' as const };
+
+      const [categories, counts] = await Promise.all([
+        Category.find({ isActive: true }).sort({ sortOrder: 1 }).lean(),
+        Product.aggregate<{ _id: string; count: number }>([
+          { $match: productMatch },
+          { $group: { _id: '$categorySlug', count: { $sum: 1 } } },
+        ]),
+      ]);
+
+      const countMap = new Map(counts.map((c) => [c._id, c.count]));
+      return NextResponse.json({
+        success: true,
+        categories: categories.map((category) => ({
+          ...category,
+          id: String(category._id),
+          itemCount: countMap.get(category.slug) ?? 0,
+        })),
+      });
     }
-    return NextResponse.json({ success: true, categories: [...STUDIO_CATEGORIES.map((category) => ({ ...category, id: category.slug, itemCount: 2 })), ...CATEGORIES] });
+
+    const fallbackProducts = [...STUDIO_PRODUCTS, ...PRODUCTS];
+    const fallbackCounts = new Map<string, number>();
+    for (const product of fallbackProducts) {
+      fallbackCounts.set(product.categorySlug, (fallbackCounts.get(product.categorySlug) ?? 0) + 1);
+    }
+
+    const fallbackCategories = [
+      ...STUDIO_CATEGORIES.map((category) => ({ ...category, id: category.slug })),
+      ...CATEGORIES,
+    ].map((category) => ({
+      ...category,
+      itemCount: fallbackCounts.get(category.slug) ?? 0,
+    }));
+
+    return NextResponse.json({ success: true, categories: fallbackCategories });
   } catch (error) {
     console.error('Categories GET error:', error);
     return NextResponse.json(

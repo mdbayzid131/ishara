@@ -7,7 +7,7 @@ export const CATEGORIES: Category[] = [
     slug: 'handbags',
     description: 'Sophisticated clutches, crossbodies, and daily structured tote bags.',
     image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80',
-    itemCount: 8,
+    itemCount: 2,
     isFeatured: true,
   },
   {
@@ -16,7 +16,7 @@ export const CATEGORIES: Category[] = [
     slug: 'jewelry',
     description: 'Rose gold necklaces, statement earrings, and pearl bracelets.',
     image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=800&q=80',
-    itemCount: 12,
+    itemCount: 2,
     isFeatured: true,
   },
   {
@@ -25,7 +25,7 @@ export const CATEGORIES: Category[] = [
     slug: 'accessories',
     description: 'Designer sunglasses, premium silk scarves, and elegant belts.',
     image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80',
-    itemCount: 6,
+    itemCount: 1,
     isFeatured: true,
   },
   {
@@ -34,7 +34,7 @@ export const CATEGORIES: Category[] = [
     slug: 'gadgets',
     description: 'Smart facial massagers, styling tools, and compact LED mirrors.',
     image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80',
-    itemCount: 5,
+    itemCount: 1,
     isFeatured: true,
   },
 ];
