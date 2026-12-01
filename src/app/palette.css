@@ -32,7 +32,7 @@ body, .studio-home, .reference-page { background: var(--background); color: var(
 .about-invitation p, .saved-empty p, .service-item p, .eyebrow,
 .beauty-story-copy > p:not(.eyebrow), .studio-faq-list details p,
 .section-aside, .collection-footnote, .product-meta-line > span,
-.product-price-line del, .product-price-line small, .product-options span:not(.color-swatch),
+.product-price-line del, .product-price-line small, .product-options span,
 .collection-tabs button, .story-signature span { color: var(--studio-muted); }
 .page-breadcrumb > span, .product-title, .collection-tabs button.is-active { color: var(--foreground); }
 .section-heading h2 em, .beauty-story h2 em, .closing-note em,
@@ -40,7 +40,7 @@ body, .studio-home, .reference-page { background: var(--background); color: var(
 .support-inline-link { color: var(--studio-red) !important; }
 .text-link { color: var(--studio-red); border-color: var(--theme-primary-border); }
 .text-link:hover { color: var(--store-hover); }
-.product-options span:not(.color-swatch), .catalog-search, .reference-pricing { border-color: var(--studio-line); }
+.product-options span, .catalog-search, .reference-pricing { border-color: var(--studio-line); }
 .product-visual { background: var(--theme-skeleton); }
 .product-save, .product-quickview { background: color-mix(in srgb, var(--theme-background) 94.9%, transparent); color: var(--foreground); border-color: var(--theme-border); }
 .product-save.is-saved, .product-save:hover { background: var(--store-primary); color: var(--theme-on-primary); }

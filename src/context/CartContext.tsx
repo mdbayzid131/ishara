@@ -55,7 +55,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const addToCart = (product: Product, variant?: ProductVariant, quantity = 1) => {
     if (product.hasVariants && !variant) return;
     const sku = variant ? variant.sku : product.slug;
-    const price = variant?.price ?? product.basePrice;
+    const price =
+      variant?.price && variant.price > 0 ? variant.price : product.basePrice;
     const image = variant?.image || product.images[0] || '';
     const maxStock = variant ? variant.stock : product.totalStock;
     if (maxStock < 1 || !Number.isInteger(quantity) || quantity < 1) return;

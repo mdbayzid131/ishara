@@ -19,18 +19,18 @@ const createProductSchema = z.object({
   compareAtPrice: z.number().positive().optional(),
   images: z.array(z.string()).default([]),
   hasVariants: z.boolean().default(false),
-  variants: z
-    .array(
-      z.object({
-        sku: z.string(),
-        name: z.string(),
-        attributes: z.record(z.string(), z.string()).optional(),
-        price: z.number().optional(),
-        stock: z.number().min(0),
-        image: z.string().optional(),
-      })
-    )
-    .default([]),
+      variants: z
+        .array(
+          z.object({
+            sku: z.string(),
+            name: z.string(),
+            attributes: z.record(z.string(), z.string()).optional(),
+            price: z.number().positive().optional(),
+            stock: z.number().min(0),
+            image: z.string().optional(),
+          })
+        )
+        .default([]),
   isFeatured: z.boolean().default(false),
   badge: z.string().optional(),
   totalStock: z.number().min(0).default(0),

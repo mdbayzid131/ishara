@@ -22,8 +22,11 @@ import {
 import { useStore } from '@/context/StoreContext';
 import { CATEGORIES } from '@/data/mockProducts';
 import { PRODUCT_BADGE_PRESETS } from '@/lib/product-badges';
-import VariantRowEditor, { EditableVariant } from '@/components/admin/VariantRowEditor';
-import { Product, ProductVariant } from '@/types';
+import { cleanSizeAttributes } from '@/lib/variant-options';
+import { type EditableVariant } from '@/components/admin/VariantRowEditor';
+import VariantsEditorSection from '@/components/admin/VariantsEditorSection';
+import ImageUploadButton from '@/components/admin/ImageUploadButton';
+import { Product } from '@/types';
 
 export default function AdminProductsPage() {
   const { categories } = useStore();
@@ -52,11 +55,10 @@ export default function AdminProductsPage() {
   const [editShortDescription, setEditShortDescription] = useState('');
   const [editDescription, setEditDescription] = useState('');
   const [editImages, setEditImages] = useState<string[]>([]);
-  const [newImageUrl, setNewImageUrl] = useState('');
   const [editTotalStock, setEditTotalStock] = useState<number>(0);
   const [editStatus, setEditStatus] = useState<string>('published');
   const [editHasVariants, setEditHasVariants] = useState(false);
-  const [editVariants, setEditVariants] = useState<ProductVariant[]>([]);
+  const [editVariants, setEditVariants] = useState<EditableVariant[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -92,28 +94,18 @@ export default function AdminProductsPage() {
     setEditShortDescription(prod.shortDescription || '');
     setEditDescription(prod.description || '');
     setEditImages(prod.images ? [...prod.images] : []);
-    setNewImageUrl('');
     setEditTotalStock(prod.totalStock);
     setEditStatus(prod.status || 'published');
-    const existingVariants = prod.variants ? JSON.parse(JSON.stringify(prod.variants)) : [];
+    const existingVariants: EditableVariant[] = prod.variants
+      ? JSON.parse(JSON.stringify(prod.variants)).map((v: EditableVariant) => ({
+          ...v,
+          image: undefined,
+          attributes: cleanSizeAttributes(v.attributes?.size || v.name, v.attributes),
+        }))
+      : [];
     setEditHasVariants(Boolean(prod.hasVariants && existingVariants.length > 0));
     setEditVariants(existingVariants);
     setFeedbackMsg(null);
-  };
-
-  const handleAddEditVariant = () => {
-    const baseSku = editSku.trim() || editSlug.trim().slice(0, 6).toUpperCase() || 'SKU';
-    setEditVariants((prev) => [
-      ...prev,
-      {
-        id: `new-${Date.now()}-${prev.length + 1}`,
-        name: `Option ${prev.length + 1}`,
-        sku: `${baseSku}-${prev.length + 1}`,
-        attributes: {},
-        stock: 10,
-        price: undefined,
-      },
-    ]);
   };
 
   const handleSaveProductEdit = async () => {
@@ -183,7 +175,8 @@ export default function AdminProductsPage() {
             ? editVariants.map((v) => ({
                 sku: v.sku.trim(),
                 name: v.name.trim(),
-                attributes: v.attributes || {},
+                attributes: cleanSizeAttributes(v.attributes?.size || v.name, v.attributes),
+                image: null,
                 stock: Math.max(0, Number(v.stock) || 0),
                 price: v.price !== undefined && v.price !== null && Number(v.price) > 0 ? Number(v.price) : null,
               }))
@@ -718,128 +711,57 @@ export default function AdminProductsPage() {
               </div>
 
               {/* Images Editor */}
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <label className="text-xs font-bold text-ink block">Product Images</label>
-                <div className="flex flex-wrap gap-2">
-                  {editImages.map((url, idx) => (
-                    <div key={idx} className="relative w-16 h-16 rounded-xl overflow-hidden border border-line bg-page">
-                      <Image src={url} alt="" fill sizes="64px" className="object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => setEditImages((prev) => prev.filter((_, i) => i !== idx))}
-                        className="absolute top-0.5 right-0.5 bg-surface/90 text-rose-600 rounded-full p-0.5 cursor-pointer"
-                        aria-label="Remove image"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="url"
-                    placeholder="Paste image URL and click Add"
-                    value={newImageUrl}
-                    onChange={(e) => setNewImageUrl(e.target.value)}
-                    className="flex-1 bg-page border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-brand"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (newImageUrl.trim()) {
-                        setEditImages((prev) => [...prev, newImageUrl.trim()]);
-                        setNewImageUrl('');
-                      }
-                    }}
-                    className="px-3 py-2 bg-subtle border border-line rounded-xl text-xs font-bold text-ink hover:bg-page cursor-pointer"
-                  >
-                    Add
-                  </button>
-                </div>
+                {editImages.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {editImages.map((url, idx) => (
+                      <div key={idx} className="relative w-16 h-16 rounded-xl overflow-hidden border border-line bg-page">
+                        <Image src={url} alt="" fill sizes="64px" className="object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => setEditImages((prev) => prev.filter((_, i) => i !== idx))}
+                          className="absolute top-0.5 right-0.5 bg-surface/90 text-rose-600 rounded-full p-0.5 cursor-pointer"
+                          aria-label="Remove image"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <ImageUploadButton
+                  multiple
+                  label="Add Photos from Computer"
+                  onUploaded={(urls) => setEditImages((prev) => [...prev, ...urls])}
+                />
               </div>
 
               {/* Variants Stock & Price Editor */}
-              <div className="space-y-3 border-t border-line pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <label className="text-xs font-bold text-ink block">
-                      Inventory & Product Variants
-                    </label>
-                    <p className="text-[11px] text-muted">
-                      {editHasVariants
-                        ? `Total Stock across ${editVariants.length} variants: ${editVariants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0)} units (set stock to 0 to mark Sold Out, or remove unused options)`
-                        : 'Single stock quantity for this product'}
-                    </p>
-                  </div>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={editHasVariants}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        setEditHasVariants(checked);
-                        if (checked && editVariants.length === 0) {
-                          handleAddEditVariant();
-                        }
-                      }}
-                      className="w-4 h-4 accent-brand"
-                    />
-                    <span className="text-xs font-bold text-ink">Has Variants</span>
-                  </label>
-                </div>
+              <VariantsEditorSection
+                compact
+                hasVariants={editHasVariants}
+                onToggleHasVariants={setEditHasVariants}
+                variants={editVariants}
+                onChangeVariants={setEditVariants}
+                basePrice={editBasePrice}
+                skuPrefix={editSku.trim() || editSlug.trim().slice(0, 6).toUpperCase() || 'SKU'}
+              />
 
-                {editHasVariants ? (
-                  <div className="space-y-2.5 border border-line rounded-2xl p-3 bg-page/50">
-                    <div className="space-y-2 max-h-72 overflow-y-auto">
-                      {editVariants.map((v, idx) => (
-                        <VariantRowEditor
-                          key={v.id || idx}
-                          variant={v}
-                          basePricePlaceholder={String(editBasePrice)}
-                          onChange={(updated: EditableVariant) =>
-                            setEditVariants((prev) =>
-                              prev.map((item, i) =>
-                                i === idx
-                                  ? {
-                                      ...item,
-                                      ...updated,
-                                      price: updated.price === '' ? undefined : updated.price,
-                                      attributes: updated.attributes || {},
-                                    }
-                                  : item
-                              )
-                            )
-                          }
-                          onRemove={() =>
-                            setEditVariants((prev) => prev.filter((_, i) => i !== idx))
-                          }
-                        />
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleAddEditVariant}
-                      className="px-3.5 py-2 bg-surface border border-line hover:bg-page text-xs font-bold text-brand-ink rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Add Variant Option</span>
-                    </button>
-                  </div>
-                ) : (
-                  <div>
-                    <label className="text-xs font-bold text-ink block mb-1">
-                      Available Stock Count
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      value={editTotalStock}
-                      onChange={(e) => setEditTotalStock(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                      className="w-full px-3 py-2 bg-page border border-line rounded-xl text-xs font-bold text-ink focus:outline-none focus:border-brand"
-                    />
-                  </div>
-                )}
-              </div>
+              {!editHasVariants && (
+                <div>
+                  <label className="text-xs font-bold text-ink block mb-1">
+                    Available Stock Count
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={editTotalStock}
+                    onChange={(e) => setEditTotalStock(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                    className="w-full px-3 py-2 bg-page border border-line rounded-xl text-xs font-bold text-ink focus:outline-none focus:border-brand"
+                  />
+                </div>
+              )}
 
               <div className="flex justify-end gap-2 pt-2">
                 <button

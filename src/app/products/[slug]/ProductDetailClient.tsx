@@ -23,7 +23,6 @@ import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/product/ProductCard';
 import { useStore } from '@/context/StoreContext';
 import { trackViewContent, trackAddToCart } from '@/lib/tracking/pixel';
-import { resolveVariantColorHex } from '@/lib/variant-options';
 
 export default function ProductDetailClient({ product }: { product: Product }) {
   const router = useRouter();
@@ -52,7 +51,10 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     return () => controller.abort();
   }, []);
 
-  const currentPrice = selectedVariant?.price ?? product.basePrice;
+  const currentPrice =
+    selectedVariant?.price && selectedVariant.price > 0
+      ? selectedVariant.price
+      : product.basePrice;
   const currentStock = selectedVariant ? selectedVariant.stock : product.totalStock;
   const isStudioPreview = product.badge === 'Studio preview';
   const isOutOfStock = currentStock <= 0;
@@ -253,7 +255,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 <div className="mt-6 space-y-3">
                   <div className="flex justify-between items-center text-xs">
                     <span className="font-bold text-ink uppercase tracking-wider">
-                      Select Option:{' '}
+                      Select Size:{' '}
                       <span className="text-brand-ink font-semibold">{selectedVariant?.name}</span>
                     </span>
                     <span className="text-[11px] text-muted">SKU: {selectedVariant?.sku}</span>
@@ -265,10 +267,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                         ? selectedVariant.sku === variant.sku
                         : selectedVariant?.id === (variant.id || (variant as unknown as { _id?: string })._id);
                       const variantOutOfStock = variant.stock <= 0;
-                      const swatchHex = resolveVariantColorHex(
-                        variant.attributes?.color,
-                        variant.attributes?.colorHex
-                      );
                       return (
                         <button
                           key={variant.sku || variant.id || (variant as unknown as { _id?: string })._id}
@@ -276,7 +274,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                           onClick={() => {
                             setSelectedVariant(variant);
                             setQuantity(1);
-                            setImageOverride(null);
                           }}
                           className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all border ${
                             isSelected
@@ -286,12 +283,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                               : 'border-line bg-surface text-ink hover:bg-subtle'
                           }`}
                         >
-                          {swatchHex && (
-                            <span
-                              className="w-3 h-3 rounded-full border border-line shrink-0"
-                              style={{ backgroundColor: swatchHex }}
-                            />
-                          )}
                           {isSelected && <Check className="w-3.5 h-3.5" />}
                           <span className={variantOutOfStock ? 'line-through' : ''}>{variant.name}</span>
                           {variantOutOfStock && (

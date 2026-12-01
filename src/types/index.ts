@@ -12,9 +12,7 @@ export interface ProductVariant {
   sku: string;
   name: string;
   attributes: {
-    color?: string;
     size?: string;
-    material?: string;
     [key: string]: string | undefined;
   };
   price?: number; // Override price if different from basePrice

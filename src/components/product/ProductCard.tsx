@@ -7,7 +7,7 @@ import { ArrowUpRight, Plus, Heart } from 'lucide-react';
 import type { Product } from '@/types';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
-import { extractVariantDisplay } from '@/lib/variant-options';
+import { extractVariantSizes } from '@/lib/variant-options';
 
 export default function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
@@ -47,9 +47,7 @@ export default function ProductCard({ product }: { product: Product }) {
     : discount
     ? 'is-offer'
     : '';
-  const { colors, sizes } = product.hasVariants
-    ? extractVariantDisplay(product.variants)
-    : { colors: [], sizes: [] };
+  const sizes = product.hasVariants ? extractVariantSizes(product.variants) : [];
 
   return (
     <article className="studio-product-card">
@@ -98,17 +96,9 @@ export default function ProductCard({ product }: { product: Product }) {
       <div className="product-meta">
         <div className="product-meta-line">
           <span>{product.category}</span>
-          {(colors.length > 0 || sizes.length > 0) && (
+          {sizes.length > 0 && (
             <div className="product-options">
-              {colors.slice(0, 4).map((c) => (
-                <span
-                  key={c.name}
-                  className="color-swatch"
-                  title={c.name}
-                  style={{ background: c.hex }}
-                />
-              ))}
-              {sizes.slice(0, 3).map((size) => (
+              {sizes.slice(0, 4).map((size) => (
                 <span key={size}>{size}</span>
               ))}
             </div>

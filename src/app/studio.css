@@ -102,8 +102,7 @@
 .product-meta-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 9px; }
 .product-meta-line > span { font-size: 11px; letter-spacing: .13em; text-transform: uppercase; color: var(--theme-muted); }
 .product-options { display: flex; gap: 6px; align-items: center; }
-.product-options span:not(.color-swatch) { font-size: 11px; color: var(--theme-muted); border: 1px solid color-mix(in srgb, var(--theme-white) 9.41%, transparent); padding: 3px 5px; }
-.color-swatch { width: 9px; height: 9px; border-radius: 50%; outline: 1px solid color-mix(in srgb, var(--theme-overlay) 46.67%, transparent); outline-offset: 2px; }
+.product-options span { font-size: 11px; color: var(--theme-muted); border: 1px solid color-mix(in srgb, var(--theme-white) 9.41%, transparent); padding: 3px 5px; }
 .product-title { font-size: 14px; line-height: 1.6; font-weight: 400; display: block; color: var(--theme-text); }
 .product-price-line { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; }
 .product-price { font-size: 13px; font-weight: 500; }

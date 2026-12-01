@@ -32,6 +32,7 @@ const updateProductSchema = z.object({
         attributes: z.record(z.string(), z.string()).optional(),
         price: z.union([z.number().positive(), z.null()]).optional(),
         stock: z.number().int().min(0),
+        image: z.union([z.string().min(1), z.null()]).optional(),
       })
     )
     .optional(),
@@ -102,6 +103,7 @@ export async function PATCH(
           const prev = existing.variants.find((previous) => previous.sku === variant.sku);
           const merged = { ...prev, ...variant };
           if (variant.price === null) delete merged.price;
+          if (variant.image === null) delete merged.image;
           return merged;
         });
         updateData.hasVariants = parsed.data.variants.length > 0;

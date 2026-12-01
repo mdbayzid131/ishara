@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from '@/components/product/ProductImage';
+import ImageUploadButton from '@/components/admin/ImageUploadButton';
 import { Plus, Edit3, Trash2, X, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 
 interface CategoryItem {
@@ -63,7 +64,7 @@ export default function AdminCategoriesPage() {
     setFormName('');
     setFormSlug('');
     setFormDescription('');
-    setFormImage('https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80');
+    setFormImage('');
     setEditingCategory(null);
     setModalError('');
     setIsAddModalOpen(true);
@@ -330,16 +331,28 @@ export default function AdminCategoriesPage() {
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
-                  Cover Image URL
+              <div className="space-y-2">
+                <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                  Cover Image
                 </label>
-                <input
-                  type="url"
-                  value={formImage}
-                  onChange={(e) => setFormImage(e.target.value)}
-                  placeholder="https://images.unsplash.com/photo-..."
-                  className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
+                {formImage && (
+                  <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-line bg-page">
+                    <Image src={formImage} alt={formName || 'Category cover'} fill sizes="400px" className="object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setFormImage('')}
+                      className="absolute top-2 right-2 p-1.5 bg-surface/90 text-red-600 rounded-full cursor-pointer shadow-xs"
+                      aria-label="Remove cover image"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+                <ImageUploadButton
+                  label={formImage ? 'Replace Cover Photo' : 'Upload Cover Photo from Computer'}
+                  onUploaded={(urls) => {
+                    if (urls[0]) setFormImage(urls[0]);
+                  }}
                 />
               </div>
 

@@ -8,11 +8,13 @@ import { useStore } from '@/context/StoreContext';
 import { CATEGORIES } from '@/data/mockProducts';
 import { STUDIO_CATEGORIES } from '@/data/studioCollection';
 import { PRODUCT_BADGE_PRESETS } from '@/lib/product-badges';
-import VariantRowEditor, { EditableVariant } from '@/components/admin/VariantRowEditor';
+import { cleanSizeAttributes } from '@/lib/variant-options';
+import { type EditableVariant } from '@/components/admin/VariantRowEditor';
+import VariantsEditorSection from '@/components/admin/VariantsEditorSection';
+import ImageUploadButton from '@/components/admin/ImageUploadButton';
 import {
   ArrowLeft,
   Save,
-  Plus,
   Trash2,
   CheckCircle2,
   AlertCircle,
@@ -45,10 +47,7 @@ export default function NewProductPage() {
   const [isFeatured, setIsFeatured] = useState(false);
   const [shortDescription, setShortDescription] = useState('');
   const [description, setDescription] = useState('');
-  const [imageUrls, setImageUrls] = useState<string[]>([
-    'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1000&q=85',
-  ]);
-  const [newImageUrl, setNewImageUrl] = useState('');
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
 
   const [hasVariants, setHasVariants] = useState(false);
   const [variants, setVariants] = useState<EditableVariant[]>([]);
@@ -67,33 +66,8 @@ export default function NewProductPage() {
     setSlug(autoSlug);
   };
 
-  const handleAddImage = () => {
-    if (newImageUrl.trim()) {
-      setImageUrls((prev) => [...prev, newImageUrl.trim()]);
-      setNewImageUrl('');
-    }
-  };
-
   const handleRemoveImage = (index: number) => {
     setImageUrls((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const handleAddVariant = () => {
-    const defaultSku = `${sku.trim() ? sku.trim() + '-' : 'SKU-'}${variants.length + 1}`;
-    setVariants((prev) => [
-      ...prev,
-      {
-        name: `Option ${prev.length + 1}`,
-        sku: defaultSku,
-        stock: 10,
-        price: undefined,
-        attributes: {},
-      },
-    ]);
-  };
-
-  const handleRemoveVariant = (index: number) => {
-    setVariants((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -118,7 +92,7 @@ export default function NewProductPage() {
       return;
     }
     if (imageUrls.length === 0) {
-      setErrorMsg('Please provide at least one product image URL.');
+      setErrorMsg('Please upload at least one product image.');
       return;
     }
     if (hasVariants) {
@@ -165,9 +139,9 @@ export default function NewProductPage() {
           ? variants.map((v) => ({
               sku: v.sku.trim(),
               name: v.name.trim(),
-              attributes: v.attributes || {},
+              attributes: cleanSizeAttributes(v.attributes?.size || v.name, v.attributes),
               stock: Number(v.stock) || 0,
-              price: v.price && Number(v.price) > 0 ? Number(v.price) : Number(basePrice),
+              price: v.price && Number(v.price) > 0 ? Number(v.price) : undefined,
             }))
           : [],
       };
@@ -423,104 +397,51 @@ export default function NewProductPage() {
           <div className="flex items-center justify-between border-b border-line pb-3">
             <div>
               <h2 className="text-base font-bold text-ink">Product Gallery Images</h2>
-              <p className="text-xs text-muted">Provide high quality image URLs</p>
+              <p className="text-xs text-muted">Upload photos directly from your computer (stored in uploads/)</p>
             </div>
           </div>
 
-          <div className="flex gap-2">
-            <input
-              type="url"
-              value={newImageUrl}
-              onChange={(e) => setNewImageUrl(e.target.value)}
-              placeholder="https://images.unsplash.com/photo-..."
-              className="flex-1 px-4 py-2.5 bg-page border border-line rounded-xl text-xs text-ink focus:outline-none focus:border-brand"
-            />
-            <button
-              type="button"
-              onClick={handleAddImage}
-              className="px-4 py-2.5 bg-brand text-on-primary text-xs font-bold rounded-xl hover:bg-brand-hover transition-colors"
-            >
-              Add URL
-            </button>
-          </div>
+          <ImageUploadButton
+            multiple
+            onUploaded={(urls) => setImageUrls((prev) => [...prev, ...urls])}
+          />
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {imageUrls.map((url, idx) => (
-              <div
-                key={idx}
-                className="relative aspect-square rounded-2xl overflow-hidden border border-line bg-page group"
-              >
-                <Image
-                  src={url}
-                  alt={`Product view ${idx + 1}`}
-                  fill
-                  sizes="200px"
-                  className="object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleRemoveImage(idx)}
-                  className="absolute top-2 right-2 p-1.5 bg-brand text-on-primary rounded-lg opacity-90 hover:opacity-100 transition-opacity"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Variants Section */}
-        <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-line shadow-xs space-y-5">
-          <div className="flex items-center justify-between border-b border-line pb-3">
-            <div>
-              <h2 className="text-base font-bold text-ink">Product Variants (Colors / Sizes)</h2>
-              <p className="text-xs text-muted">Enable if this product comes in different options</p>
-            </div>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={hasVariants}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setHasVariants(checked);
-                  if (checked && variants.length === 0) {
-                    const defaultSku = `${sku.trim() ? sku.trim() + '-' : 'SKU-'}1`;
-                    setVariants([
-                      { name: 'Option 1', sku: defaultSku, stock: 10, price: undefined, attributes: {} },
-                    ]);
-                  }
-                }}
-                className="w-4 h-4 accent-brand"
-              />
-              <span className="text-xs font-bold text-ink">Has Variants</span>
-            </label>
-          </div>
-
-          {hasVariants && (
-            <div className="space-y-3">
-              {variants.map((v, idx) => (
-                <VariantRowEditor
+          {imageUrls.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {imageUrls.map((url, idx) => (
+                <div
                   key={idx}
-                  variant={v}
-                  basePricePlaceholder={String(basePrice || '0')}
-                  onChange={(updated) =>
-                    setVariants((prev) => prev.map((item, i) => (i === idx ? updated : item)))
-                  }
-                  onRemove={() => handleRemoveVariant(idx)}
-                />
+                  className="relative aspect-square rounded-2xl overflow-hidden border border-line bg-page group"
+                >
+                  <Image
+                    src={url}
+                    alt={`Product view ${idx + 1}`}
+                    fill
+                    sizes="200px"
+                    className="object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveImage(idx)}
+                    className="absolute top-2 right-2 p-1.5 bg-brand text-on-primary rounded-lg opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               ))}
-
-              <button
-                type="button"
-                onClick={handleAddVariant}
-                className="px-4 py-2.5 bg-surface border border-line hover:bg-page text-xs font-bold text-brand-ink rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Variant Option</span>
-              </button>
             </div>
           )}
         </div>
+
+        {/* Variants Section */}
+        <VariantsEditorSection
+          hasVariants={hasVariants}
+          onToggleHasVariants={setHasVariants}
+          variants={variants}
+          onChangeVariants={setVariants}
+          basePrice={basePrice}
+          skuPrefix={sku.trim() || slug.trim().slice(0, 6).toUpperCase() || 'SKU'}
+        />
 
         {/* Descriptions */}
         <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-line shadow-xs space-y-5">

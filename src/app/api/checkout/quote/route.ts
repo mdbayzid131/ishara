@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
       }
 
       const unitPrice =
-        matchedVariant?.price !== undefined && matchedVariant?.price !== null
+        matchedVariant?.price && matchedVariant.price > 0
           ? matchedVariant.price
           : productDoc.basePrice;
 
