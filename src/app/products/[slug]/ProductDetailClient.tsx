@@ -23,6 +23,7 @@ import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/product/ProductCard';
 import { useStore } from '@/context/StoreContext';
 import { trackViewContent, trackAddToCart } from '@/lib/tracking/pixel';
+import { resolveVariantColorHex } from '@/lib/variant-options';
 
 export default function ProductDetailClient({ product }: { product: Product }) {
   const router = useRouter();
@@ -264,6 +265,10 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                         ? selectedVariant.sku === variant.sku
                         : selectedVariant?.id === (variant.id || (variant as unknown as { _id?: string })._id);
                       const variantOutOfStock = variant.stock <= 0;
+                      const swatchHex = resolveVariantColorHex(
+                        variant.attributes?.color,
+                        variant.attributes?.colorHex
+                      );
                       return (
                         <button
                           key={variant.sku || variant.id || (variant as unknown as { _id?: string })._id}
@@ -281,6 +286,12 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                               : 'border-line bg-surface text-ink hover:bg-subtle'
                           }`}
                         >
+                          {swatchHex && (
+                            <span
+                              className="w-3 h-3 rounded-full border border-line shrink-0"
+                              style={{ backgroundColor: swatchHex }}
+                            />
+                          )}
                           {isSelected && <Check className="w-3.5 h-3.5" />}
                           <span className={variantOutOfStock ? 'line-through' : ''}>{variant.name}</span>
                           {variantOutOfStock && (

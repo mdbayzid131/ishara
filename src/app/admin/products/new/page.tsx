@@ -8,6 +8,7 @@ import { useStore } from '@/context/StoreContext';
 import { CATEGORIES } from '@/data/mockProducts';
 import { STUDIO_CATEGORIES } from '@/data/studioCollection';
 import { PRODUCT_BADGE_PRESETS } from '@/lib/product-badges';
+import VariantRowEditor, { EditableVariant } from '@/components/admin/VariantRowEditor';
 import {
   ArrowLeft,
   Save,
@@ -16,13 +17,6 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
-
-interface VariantInput {
-  name: string;
-  sku: string;
-  stock: number;
-  price: number;
-}
 
 const FALLBACK_CATEGORIES = [
   ...STUDIO_CATEGORIES.map((c) => ({ name: c.name, slug: c.slug })),
@@ -57,7 +51,7 @@ export default function NewProductPage() {
   const [newImageUrl, setNewImageUrl] = useState('');
 
   const [hasVariants, setHasVariants] = useState(false);
-  const [variants, setVariants] = useState<VariantInput[]>([]);
+  const [variants, setVariants] = useState<EditableVariant[]>([]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -85,32 +79,21 @@ export default function NewProductPage() {
   };
 
   const handleAddVariant = () => {
-    const defaultSku = `${sku ? sku + '-' : 'SKU-'}${variants.length + 1}`;
+    const defaultSku = `${sku.trim() ? sku.trim() + '-' : 'SKU-'}${variants.length + 1}`;
     setVariants((prev) => [
       ...prev,
       {
         name: `Option ${prev.length + 1}`,
         sku: defaultSku,
         stock: 10,
-        price: Number(basePrice) || 0,
+        price: undefined,
+        attributes: {},
       },
     ]);
   };
 
   const handleRemoveVariant = (index: number) => {
     setVariants((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const handleVariantChange = (
-    index: number,
-    field: keyof VariantInput,
-    val: string | number
-  ) => {
-    setVariants((prev) => {
-      const next = [...prev];
-      next[index] = { ...next[index], [field]: val };
-      return next;
-    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -182,8 +165,9 @@ export default function NewProductPage() {
           ? variants.map((v) => ({
               sku: v.sku.trim(),
               name: v.name.trim(),
+              attributes: v.attributes || {},
               stock: Number(v.stock) || 0,
-              price: Number(v.price) || Number(basePrice),
+              price: v.price && Number(v.price) > 0 ? Number(v.price) : Number(basePrice),
             }))
           : [],
       };
@@ -502,7 +486,7 @@ export default function NewProductPage() {
                   if (checked && variants.length === 0) {
                     const defaultSku = `${sku.trim() ? sku.trim() + '-' : 'SKU-'}1`;
                     setVariants([
-                      { name: 'Option 1', sku: defaultSku, stock: 10, price: Number(basePrice) || 0 },
+                      { name: 'Option 1', sku: defaultSku, stock: 10, price: undefined, attributes: {} },
                     ]);
                   }
                 }}
@@ -513,80 +497,23 @@ export default function NewProductPage() {
           </div>
 
           {hasVariants && (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {variants.map((v, idx) => (
-                <div
+                <VariantRowEditor
                   key={idx}
-                  className="p-4 rounded-2xl bg-page border border-line grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
-                >
-                  <div>
-                    <label className="block text-[10px] font-bold uppercase text-muted mb-1">
-                      Variant Name
-                    </label>
-                    <input
-                      type="text"
-                      value={v.name}
-                      onChange={(e) => handleVariantChange(idx, 'name', e.target.value)}
-                      placeholder="e.g. Blush Pink"
-                      className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold uppercase text-muted mb-1">
-                      SKU
-                    </label>
-                    <input
-                      type="text"
-                      value={v.sku}
-                      onChange={(e) => handleVariantChange(idx, 'sku', e.target.value)}
-                      placeholder="SKU-PINK"
-                      className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold uppercase text-muted mb-1">
-                      Stock
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={v.stock}
-                      onChange={(e) =>
-                        handleVariantChange(idx, 'stock', Math.max(0, parseInt(e.target.value, 10) || 0))
-                      }
-                      className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs"
-                    />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1">
-                      <label className="block text-[10px] font-bold uppercase text-muted mb-1">
-                        Price (BDT)
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        value={v.price}
-                        onChange={(e) =>
-                          handleVariantChange(idx, 'price', Number(e.target.value))
-                        }
-                        className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveVariant(idx)}
-                      className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg shrink-0"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
+                  variant={v}
+                  basePricePlaceholder={String(basePrice || '0')}
+                  onChange={(updated) =>
+                    setVariants((prev) => prev.map((item, i) => (i === idx ? updated : item)))
+                  }
+                  onRemove={() => handleRemoveVariant(idx)}
+                />
               ))}
 
               <button
                 type="button"
                 onClick={handleAddVariant}
-                className="px-4 py-2.5 bg-surface border border-line hover:bg-page text-xs font-bold text-brand-ink rounded-xl flex items-center gap-1.5 transition-colors"
+                className="px-4 py-2.5 bg-surface border border-line hover:bg-page text-xs font-bold text-brand-ink rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Variant Option</span>

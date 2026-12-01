@@ -29,6 +29,7 @@ const updateProductSchema = z.object({
       z.object({
         sku: z.string().trim().min(1),
         name: z.string().trim().min(1),
+        attributes: z.record(z.string(), z.string()).optional(),
         price: z.union([z.number().positive(), z.null()]).optional(),
         stock: z.number().int().min(0),
       })

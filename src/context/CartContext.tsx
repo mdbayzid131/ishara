@@ -72,7 +72,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         {
           productId: product.id,
-          variantId: variant?.id,
+          variantId: variant?.id || variant?.sku,
           productSlug: product.slug,
           title: product.title,
           variantName: variant?.name,

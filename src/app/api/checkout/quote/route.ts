@@ -144,7 +144,7 @@ export async function POST(req: NextRequest) {
         image:
           matchedVariant?.image ||
           (productDoc.images && productDoc.images[0]) ||
-          '/images/placeholder.jpg',
+          '/images/ishara-emblem.png',
       });
     }
 

@@ -7,6 +7,7 @@ import { ArrowUpRight, Plus, Heart } from 'lucide-react';
 import type { Product } from '@/types';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
+import { extractVariantDisplay } from '@/lib/variant-options';
 
 export default function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
@@ -46,7 +47,9 @@ export default function ProductCard({ product }: { product: Product }) {
     : discount
     ? 'is-offer'
     : '';
-  const sizes = [...new Set(product.variants.map((variant) => variant.attributes?.size).filter(Boolean))];
+  const { colors, sizes } = product.hasVariants
+    ? extractVariantDisplay(product.variants)
+    : { colors: [], sizes: [] };
 
   return (
     <article className="studio-product-card">
@@ -95,21 +98,21 @@ export default function ProductCard({ product }: { product: Product }) {
       <div className="product-meta">
         <div className="product-meta-line">
           <span>{product.category}</span>
-          <div className="product-options">
-            {sizes.length ? (
-              sizes.slice(0, 3).map((size) => <span key={size}>{size}</span>)
-            ) : (
-              <span
-                className="color-swatch"
-                style={{
-                  background:
-                    product.categorySlug === 'beauty'
-                      ? 'var(--theme-swatch-beauty)'
-                      : 'var(--theme-swatch-neutral)',
-                }}
-              />
-            )}
-          </div>
+          {(colors.length > 0 || sizes.length > 0) && (
+            <div className="product-options">
+              {colors.slice(0, 4).map((c) => (
+                <span
+                  key={c.name}
+                  className="color-swatch"
+                  title={c.name}
+                  style={{ background: c.hex }}
+                />
+              ))}
+              {sizes.slice(0, 3).map((size) => (
+                <span key={size}>{size}</span>
+              ))}
+            </div>
+          )}
         </div>
         <Link className="product-title" href={`/products/${product.slug}`}>
           {product.title}

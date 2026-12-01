@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from '@/components/product/ProductImage';
 import { useAdminList } from '@/lib/use-admin-list';
 import ListPagination from '@/components/admin/ListPagination';
 import {
@@ -222,10 +223,49 @@ export default function AdminOrdersPage() {
                       <span className="text-[11px] text-muted block">{ord.customer.phone}</span>
                       <span className="text-[11px] text-muted line-clamp-1">{ord.customer.address}</span>
                     </td>
-                    <td className="py-4 px-6 max-w-xs text-muted">
-                      <span className="line-clamp-2">
-                        {ord.items.map((i) => `${i.title} (x${i.quantity})`).join(', ')}
-                      </span>
+                    <td className="py-4 px-6 min-w-[240px] max-w-sm">
+                      <div className="space-y-2">
+                        {ord.items.slice(0, 3).map((item, idx) => (
+                          <div key={`${item.productId}-${item.variantSku || idx}`} className="flex items-center gap-2.5">
+                            <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-line bg-page shrink-0">
+                              <Image
+                                src={item.image || '/images/ishara-emblem.png'}
+                                alt={item.title}
+                                fill
+                                sizes="40px"
+                                className="object-cover"
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-semibold text-ink truncate">{item.title}</span>
+                                <span className="px-1.5 py-0.5 rounded-md bg-subtle border border-line text-[10px] font-bold text-ink shrink-0">
+                                  ×{item.quantity}
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                {item.variantName ? (
+                                  <span className="px-1.5 py-0.5 rounded bg-brand-soft text-brand-ink text-[10px] font-semibold">
+                                    {item.variantName}
+                                  </span>
+                                ) : (
+                                  <span className="text-[10px] text-muted">Standard</span>
+                                )}
+                                {item.variantSku && (
+                                  <span className="text-[10px] font-mono text-muted">
+                                    {item.variantSku}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                        {ord.items.length > 3 && (
+                          <span className="text-[11px] font-semibold text-brand-ink block">
+                            +{ord.items.length - 3} more {ord.items.length - 3 === 1 ? 'item' : 'items'}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="py-4 px-6 font-black text-ink">
                       ৳{ord.totalAmount.toLocaleString()} BDT

@@ -22,6 +22,7 @@ import {
 import { useStore } from '@/context/StoreContext';
 import { CATEGORIES } from '@/data/mockProducts';
 import { PRODUCT_BADGE_PRESETS } from '@/lib/product-badges';
+import VariantRowEditor, { EditableVariant } from '@/components/admin/VariantRowEditor';
 import { Product, ProductVariant } from '@/types';
 
 export default function AdminProductsPage() {
@@ -182,6 +183,7 @@ export default function AdminProductsPage() {
             ? editVariants.map((v) => ({
                 sku: v.sku.trim(),
                 name: v.name.trim(),
+                attributes: v.attributes || {},
                 stock: Math.max(0, Number(v.stock) || 0),
                 price: v.price !== undefined && v.price !== null && Number(v.price) > 0 ? Number(v.price) : null,
               }))
@@ -536,7 +538,7 @@ export default function AdminProductsPage() {
       {/* Full Product Edit Modal */}
       {editingProduct && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden border border-line flex flex-col max-h-[90vh]">
+          <div className="bg-surface w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden border border-line flex flex-col max-h-[90vh]">
             <div className="p-5 bg-page border-b border-line flex items-center justify-between shrink-0">
               <div>
                 <span className="text-xs font-bold text-brand-ink uppercase tracking-wider block">
@@ -788,92 +790,30 @@ export default function AdminProductsPage() {
 
                 {editHasVariants ? (
                   <div className="space-y-2.5 border border-line rounded-2xl p-3 bg-page/50">
-                    <div className="space-y-2 max-h-60 overflow-y-auto">
+                    <div className="space-y-2 max-h-72 overflow-y-auto">
                       {editVariants.map((v, idx) => (
-                        <div
+                        <VariantRowEditor
                           key={v.id || idx}
-                          className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-2.5 bg-surface rounded-xl border border-line"
-                        >
-                          <div className="sm:col-span-4">
-                            <label className="text-[10px] font-bold uppercase text-muted block mb-1">
-                              Variant Name
-                            </label>
-                            <input
-                              type="text"
-                              value={v.name}
-                              onChange={(e) =>
-                                setEditVariants((prev) =>
-                                  prev.map((item, i) => (i === idx ? { ...item, name: e.target.value } : item))
-                                )
-                              }
-                              className="w-full px-2.5 py-1.5 bg-page border border-line rounded-lg text-xs font-semibold text-ink focus:outline-none focus:border-brand"
-                            />
-                          </div>
-                          <div className="sm:col-span-3">
-                            <label className="text-[10px] font-bold uppercase text-muted block mb-1">
-                              SKU
-                            </label>
-                            <input
-                              type="text"
-                              value={v.sku}
-                              onChange={(e) =>
-                                setEditVariants((prev) =>
-                                  prev.map((item, i) => (i === idx ? { ...item, sku: e.target.value } : item))
-                                )
-                              }
-                              className="w-full px-2.5 py-1.5 bg-page border border-line rounded-lg text-xs font-mono text-ink focus:outline-none focus:border-brand"
-                            />
-                          </div>
-                          <div className="sm:col-span-2">
-                            <label className="text-[10px] font-bold uppercase text-muted block mb-1">
-                              Price
-                            </label>
-                            <input
-                              type="number"
-                              min="1"
-                              placeholder={String(editBasePrice)}
-                              value={v.price ?? ''}
-                              onChange={(e) => {
-                                const raw = e.target.value;
-                                setEditVariants((prev) =>
-                                  prev.map((item, i) =>
-                                    i === idx ? { ...item, price: raw === '' ? undefined : Number(raw) } : item
-                                  )
-                                );
-                              }}
-                              className="w-full px-2 py-1.5 bg-page border border-line rounded-lg text-xs font-bold text-center text-ink focus:outline-none focus:border-brand"
-                            />
-                          </div>
-                          <div className="sm:col-span-2">
-                            <label className="text-[10px] font-bold uppercase text-muted block mb-1">
-                              Stock
-                            </label>
-                            <input
-                              type="number"
-                              min="0"
-                              value={v.stock}
-                              onChange={(e) => {
-                                const val = Math.max(0, parseInt(e.target.value, 10) || 0);
-                                setEditVariants((prev) =>
-                                  prev.map((item, i) => (i === idx ? { ...item, stock: val } : item))
-                                );
-                              }}
-                              className="w-full px-2 py-1.5 bg-page border border-line rounded-lg text-xs font-bold text-center text-ink focus:outline-none focus:border-brand"
-                            />
-                          </div>
-                          <div className="sm:col-span-1 flex justify-end">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setEditVariants((prev) => prev.filter((_, i) => i !== idx))
-                              }
-                              title="Remove variant option"
-                              className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
+                          variant={v}
+                          basePricePlaceholder={String(editBasePrice)}
+                          onChange={(updated: EditableVariant) =>
+                            setEditVariants((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? {
+                                      ...item,
+                                      ...updated,
+                                      price: updated.price === '' ? undefined : updated.price,
+                                      attributes: updated.attributes || {},
+                                    }
+                                  : item
+                              )
+                            )
+                          }
+                          onRemove={() =>
+                            setEditVariants((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                        />
                       ))}
                     </div>
                     <button

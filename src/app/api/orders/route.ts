@@ -188,7 +188,7 @@ export async function POST(req: NextRequest) {
           image:
             matchedVariant?.image ||
             (updatedProduct.images && updatedProduct.images[0]) ||
-            '/images/placeholder.jpg',
+            '/images/ishara-emblem.png',
           subtotal: itemSubtotal,
         });
       }
