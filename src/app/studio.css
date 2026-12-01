@@ -90,8 +90,10 @@
 .product-photo-alt { opacity: 0; }
 .studio-product-card:hover .product-photo { transform: scale(1.045); }
 .studio-product-card:hover .product-photo-alt { opacity: 1; }
-.product-badge { position: absolute; top: 13px; left: 13px; padding: 5px 8px; background: var(--theme-inverse); color: var(--theme-on-inverse); font-size: 7px; letter-spacing: .1em; pointer-events: none; }
+.product-badge { position: absolute; top: 13px; left: 13px; padding: 5px 10px; background: var(--theme-inverse); color: var(--theme-on-inverse); font-size: 9px; letter-spacing: .09em; text-transform: uppercase; pointer-events: none; }
 .product-badge.is-preview { background: color-mix(in srgb, var(--theme-background) 95%, transparent); color: var(--theme-text); }
+.product-badge.is-soldout { background: var(--theme-danger); color: var(--theme-on-primary); }
+.product-badge.is-offer { background: var(--theme-primary); color: var(--theme-on-primary); }
 .product-quickview { display: grid; place-items: center; position: absolute; right: 12px; top: 12px; background: color-mix(in srgb, var(--theme-overlay) 93.33%, transparent); color: var(--theme-text); border-radius: 50%; width: 32px; height: 32px; opacity: 0; transform: translateY(-7px); transition: .3s; }
 .studio-product-card:hover .product-quickview, .studio-product-card:focus-within .product-quickview { opacity: 1; transform: none; }
 .product-hover-strip { pointer-events: none; position: absolute; bottom: 0; width: 100%; background: color-mix(in srgb, var(--theme-overlay) 78.82%, transparent); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: space-between; padding: 16px; transform: translateY(100%); transition: .35s; font-size: 7px; letter-spacing: .15em; }

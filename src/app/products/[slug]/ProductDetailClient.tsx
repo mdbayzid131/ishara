@@ -55,6 +55,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   const currentStock = selectedVariant ? selectedVariant.stock : product.totalStock;
   const isStudioPreview = product.badge === 'Studio preview';
   const isOutOfStock = currentStock <= 0;
+  const canOrder = !isStudioPreview && !isOutOfStock;
 
   const discountPercent =
     product.compareAtPrice && product.compareAtPrice > currentPrice
@@ -82,7 +83,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   }, [product, currentPrice]);
 
   const handleBuyNow = () => {
-    if (isOutOfStock) return;
+    if (!canOrder) return;
     buyNow(product, selectedVariant, Math.min(quantity, currentStock));
     trackAddToCart({
       title: product.title,
@@ -94,7 +95,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   };
 
   const handleAddToCart = () => {
-    if (isOutOfStock) return;
+    if (!canOrder) return;
     addToCart(product, selectedVariant, Math.min(quantity, currentStock));
     trackAddToCart({
       title: product.title,
@@ -165,9 +166,17 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 className="object-cover object-center"
               />
 
-              {product.badge && (
-                <span className="absolute top-4 left-4 px-3 py-1 bg-brand text-on-primary text-xs font-bold rounded-full uppercase tracking-wider shadow-sm">
-                  {isStudioPreview ? 'COMING SOON' : product.badge}
+              {(isStudioPreview || isOutOfStock || product.badge) && (
+                <span
+                  className={`absolute top-4 left-4 px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider shadow-sm ${
+                    isStudioPreview
+                      ? 'bg-page/95 text-ink border border-line'
+                      : isOutOfStock
+                      ? 'bg-red-600 text-on-primary'
+                      : 'bg-brand text-on-primary'
+                  }`}
+                >
+                  {isStudioPreview ? 'COMING SOON' : isOutOfStock ? 'SOLD OUT' : product.badge}
                 </span>
               )}
             </div>
@@ -285,72 +294,86 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               )}
 
               {/* Quantity Stepper & Stock Status */}
-              <div className="mt-6 flex items-center gap-6">
-                <div>
-                  <span className="text-xs font-bold text-ink uppercase tracking-wider block mb-2">
-                    Quantity
+              {isStudioPreview ? (
+                <div className="mt-6">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-amber-800 font-semibold bg-amber-50 border border-amber-200 px-3.5 py-2 rounded-xl">
+                    Coming Soon · Preview only — direct ordering is not available yet
                   </span>
-                  <div className="flex items-center border border-line rounded-xl bg-surface shadow-xs">
-                    <button
-                      type="button"
-                      aria-label="Decrease quantity"
-                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      disabled={quantity <= 1}
-                      className="p-2 text-muted hover:text-brand-ink disabled:opacity-40"
-                    >
-                      <Minus className="w-4 h-4" />
-                    </button>
-                    <span className="px-4 text-sm font-bold text-ink">{quantity}</span>
-                    <button
-                      type="button"
-                      aria-label="Increase quantity"
-                      onClick={() => setQuantity(Math.min(currentStock, quantity + 1))}
-                      disabled={quantity >= currentStock}
-                      className="p-2 text-muted hover:text-brand-ink disabled:opacity-40"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </button>
+                </div>
+              ) : (
+                <div className="mt-6 flex items-center gap-6">
+                  <div>
+                    <span className="text-xs font-bold text-ink uppercase tracking-wider block mb-2">
+                      Quantity
+                    </span>
+                    <div className="flex items-center border border-line rounded-xl bg-surface shadow-xs">
+                      <button
+                        type="button"
+                        aria-label="Decrease quantity"
+                        onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                        disabled={quantity <= 1}
+                        className="p-2 text-muted hover:text-brand-ink disabled:opacity-40"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="px-4 text-sm font-bold text-ink">{quantity}</span>
+                      <button
+                        type="button"
+                        aria-label="Increase quantity"
+                        onClick={() => setQuantity(Math.min(currentStock, quantity + 1))}
+                        disabled={quantity >= currentStock}
+                        className="p-2 text-muted hover:text-brand-ink disabled:opacity-40"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="pt-5">
+                    {currentStock > 5 ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-semibold bg-emerald-50 px-3 py-1.5 rounded-full">
+                        <PackageCheck className="w-4 h-4" /> In Stock (Cash on Delivery)
+                      </span>
+                    ) : currentStock > 0 ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-amber-700 font-semibold bg-amber-50 px-3 py-1.5 rounded-full">
+                        🔥 Only {currentStock} left in stock!
+                      </span>
+                    ) : (
+                      <span className="text-xs text-red-600 font-semibold bg-red-50 px-3 py-1.5 rounded-full">
+                        Currently Out of Stock
+                      </span>
+                    )}
                   </div>
                 </div>
-
-                <div className="pt-5">
-                  {currentStock > 5 ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-semibold bg-emerald-50 px-3 py-1.5 rounded-full">
-                      <PackageCheck className="w-4 h-4" /> In Stock (Cash on Delivery)
-                    </span>
-                  ) : currentStock > 0 ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-amber-700 font-semibold bg-amber-50 px-3 py-1.5 rounded-full">
-                      🔥 Only {currentStock} left in stock!
-                    </span>
-                  ) : (
-                    <span className="text-xs text-red-600 font-semibold bg-red-50 px-3 py-1.5 rounded-full">
-                      {isStudioPreview ? 'Coming Soon · Preview Only' : 'Currently Out of Stock'}
-                    </span>
-                  )}
-                </div>
-              </div>
+              )}
 
               {/* Big CTA Action Buttons */}
               <div className="mt-8 space-y-3">
                 <button
                   type="button"
                   onClick={handleBuyNow}
-                  disabled={isOutOfStock}
-                  className="w-full py-4 px-6 bg-brand hover:bg-brand-hover disabled:bg-gray-300 text-on-primary font-extrabold text-sm sm:text-base rounded-2xl flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all transform active:scale-[0.99]"
+                  disabled={!canOrder}
+                  className="w-full py-4 px-6 bg-brand hover:bg-brand-hover disabled:bg-gray-300 disabled:text-ink text-on-primary font-extrabold text-sm sm:text-base rounded-2xl flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all transform active:scale-[0.99]"
                 >
                   <Zap className="w-5 h-5 fill-current" />
-                  <span>{isStudioPreview ? 'COMING SOON · PREVIEW ONLY' : 'ORDER NOW — CASH ON DELIVERY'}</span>
+                  <span>
+                    {isStudioPreview
+                      ? 'COMING SOON · PREVIEW ONLY'
+                      : isOutOfStock
+                      ? 'CURRENTLY OUT OF STOCK'
+                      : 'ORDER NOW — CASH ON DELIVERY'}
+                  </span>
                 </button>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={handleAddToCart}
-                    disabled={isOutOfStock}
-                    className="w-full py-3.5 px-6 bg-surface hover:bg-brand-soft border-2 border-brand text-brand-ink font-bold text-sm rounded-2xl flex items-center justify-center gap-2 transition-all"
+                    disabled={!canOrder}
+                    className="w-full py-3.5 px-6 bg-surface hover:bg-brand-soft disabled:opacity-50 border-2 border-brand text-brand-ink font-bold text-sm rounded-2xl flex items-center justify-center gap-2 transition-all"
                   >
                     <ShoppingBag className="w-4 h-4" />
-                    <span>Add to Bag</span>
+                    <span>{isStudioPreview ? 'Coming Soon' : isOutOfStock ? 'Out of Stock' : 'Add to Bag'}</span>
                   </button>
 
                   <a
@@ -360,7 +383,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     className="w-full py-3.5 px-6 bg-surface hover:bg-emerald-50 border border-line text-ink font-bold text-sm rounded-2xl flex items-center justify-center gap-2 transition-all"
                   >
                     <MessageCircle className="w-4 h-4 text-emerald-600" />
-                    <span>Order / Ask on WhatsApp</span>
+                    <span>{isStudioPreview ? 'Inquire / Pre-Book on WhatsApp' : 'Order / Ask on WhatsApp'}</span>
                   </a>
                 </div>
               </div>
@@ -482,15 +505,27 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           <span className="text-base font-extrabold text-brand-ink">৳{currentPrice.toLocaleString()}</span>
         </div>
 
-        <button
-          type="button"
-          onClick={handleBuyNow}
-          disabled={isOutOfStock}
-          className="flex-1 py-3 px-4 bg-brand text-on-primary font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-1.5"
-        >
-          <Zap className="w-4 h-4 fill-current" />
-          <span>{isStudioPreview ? 'COMING SOON' : 'ORDER NOW (COD)'}</span>
-        </button>
+        {isStudioPreview ? (
+          <a
+            href={`https://wa.me/${waDigits}?text=${waText}`}
+            target="_blank"
+            rel="noreferrer"
+            className="flex-1 py-3 px-4 bg-brand text-on-primary font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-1.5"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>PRE-BOOK ON WHATSAPP</span>
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={handleBuyNow}
+            disabled={!canOrder}
+            className="flex-1 py-3 px-4 bg-brand disabled:bg-gray-300 disabled:text-ink text-on-primary font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-1.5"
+          >
+            <Zap className="w-4 h-4 fill-current" />
+            <span>{isOutOfStock ? 'OUT OF STOCK' : 'ORDER NOW (COD)'}</span>
+          </button>
+        )}
       </div>
     </div>
   );

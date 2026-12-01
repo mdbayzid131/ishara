@@ -32,6 +32,20 @@ export default function ProductCard({ product }: { product: Product }) {
     product.compareAtPrice && product.compareAtPrice > product.basePrice
       ? Math.round((1 - product.basePrice / product.compareAtPrice) * 100)
       : 0;
+  const badgeText = preview
+    ? 'COMING SOON'
+    : soldOut
+    ? 'SOLD OUT'
+    : discount
+    ? `−${discount}% OFF`
+    : product.badge?.trim() || '';
+  const badgeClass = preview
+    ? 'is-preview'
+    : soldOut
+    ? 'is-soldout'
+    : discount
+    ? 'is-offer'
+    : '';
   const sizes = [...new Set(product.variants.map((variant) => variant.attributes?.size).filter(Boolean))];
 
   return (
@@ -55,9 +69,11 @@ export default function ProductCard({ product }: { product: Product }) {
             />
           )}
         </Link>
-        <span className={`product-badge ${preview ? 'is-preview' : ''}`}>
-          {preview ? 'COMING SOON' : soldOut ? 'SOLD OUT' : discount ? `−${discount}% OFF` : product.badge || 'THE ISHARA EDIT'}
-        </span>
+        {badgeText && (
+          <span className={`product-badge ${badgeClass}`}>
+            {badgeText}
+          </span>
+        )}
         <button
           type="button"
           className={`product-save ${saved ? 'is-saved' : ''}`}

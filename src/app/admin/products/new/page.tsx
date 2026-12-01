@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useStore } from '@/context/StoreContext';
 import { CATEGORIES } from '@/data/mockProducts';
 import { STUDIO_CATEGORIES } from '@/data/studioCollection';
+import { PRODUCT_BADGE_PRESETS } from '@/lib/product-badges';
 import {
   ArrowLeft,
   Save,
@@ -386,15 +387,36 @@ export default function NewProductPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div>
               <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
-                Promotional Badge
+                Promotional Badge (Optional)
               </label>
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {PRODUCT_BADGE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => setBadge(preset.value)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                      badge === preset.value
+                        ? 'bg-brand text-on-primary border-brand'
+                        : 'bg-page text-ink border-line hover:bg-subtle'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
               <input
                 type="text"
                 value={badge}
                 onChange={(e) => setBadge(e.target.value)}
-                placeholder="e.g. Bestseller, New Arrival, 20% Off"
+                placeholder="Or type any custom badge (e.g. Eid Special)"
                 className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
               />
+              {badge === 'Studio preview' && (
+                <p className="text-[11px] text-amber-700 font-medium mt-1">
+                  Marked as Coming Soon — shown in Studio Preview on homepage (ordering disabled until switched back).
+                </p>
+              )}
             </div>
 
             <div className="flex items-center gap-3 pt-6">

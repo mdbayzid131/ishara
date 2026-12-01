@@ -119,8 +119,8 @@ export async function POST(req: NextRequest) {
       for (const item of items) {
         const isObjectId = mongoose.Types.ObjectId.isValid(item.productId);
         const productFilter: Record<string, unknown> = isObjectId
-          ? { _id: item.productId, status: 'published' }
-          : { slug: item.productId, status: 'published' };
+          ? { _id: item.productId, status: 'published', badge: { $ne: 'Studio preview' } }
+          : { slug: item.productId, status: 'published', badge: { $ne: 'Studio preview' } };
 
         let updatedProduct: IProduct | null = null;
 

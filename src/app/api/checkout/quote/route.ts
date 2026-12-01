@@ -87,6 +87,13 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      if (productDoc.badge === 'Studio preview') {
+        return NextResponse.json(
+          { error: `"${productDoc.title}" is a Coming Soon preview and cannot be ordered yet.` },
+          { status: 400 }
+        );
+      }
+
       // Find variant if specified
       if (item.variantSku && productDoc.variants && productDoc.variants.length > 0) {
         const found = productDoc.variants.find((v) => v.sku === item.variantSku);

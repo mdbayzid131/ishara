@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { CATEGORIES } from '@/data/mockProducts';
+import { PRODUCT_BADGE_PRESETS } from '@/lib/product-badges';
 import { Product, ProductVariant } from '@/types';
 
 export default function AdminProductsPage() {
@@ -649,15 +650,36 @@ export default function AdminProductsPage() {
                   </select>
                 </div>
 
-                <div>
-                  <label className="text-xs font-bold text-ink block mb-1">Badge (optional)</label>
+                <div className="sm:col-span-2">
+                  <label className="text-xs font-bold text-ink block mb-1.5">Badge (Optional)</label>
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {PRODUCT_BADGE_PRESETS.map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => setEditBadge(preset.value)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          editBadge === preset.value
+                            ? 'bg-brand text-on-primary border-brand'
+                            : 'bg-page text-ink border-line hover:bg-subtle'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
                   <input
                     type="text"
-                    placeholder="e.g. Best Seller, New"
+                    placeholder="Or type any custom badge (e.g. Best Seller, Eid Special)"
                     value={editBadge}
                     onChange={(e) => setEditBadge(e.target.value)}
                     className="w-full bg-page border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-brand"
                   />
+                  {editBadge === 'Studio preview' && (
+                    <p className="text-[11px] text-amber-700 font-medium mt-1">
+                      Marked as Coming Soon — shown as COMING SOON preview on store (ordering disabled).
+                    </p>
+                  )}
                 </div>
               </div>
 
