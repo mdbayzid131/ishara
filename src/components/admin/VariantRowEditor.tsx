@@ -63,7 +63,7 @@ export default function VariantRowEditor({
     >
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
         {/* Size Selector */}
-        <div className="sm:col-span-3">
+        <div className="sm:col-span-2">
           <label className="text-[10px] font-bold uppercase tracking-wider text-muted flex items-center gap-1 mb-1">
             <Ruler className="w-3 h-3 text-brand-ink" />
             <span>Size *</span>
@@ -170,7 +170,7 @@ export default function VariantRowEditor({
         </div>
 
         {/* Stock Stepper + Remove */}
-        <div className="sm:col-span-2 flex items-end gap-1.5">
+        <div className="sm:col-span-3 flex items-end gap-1.5">
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-1">
               <label className="text-[10px] font-bold uppercase tracking-wider text-muted">
@@ -189,22 +189,23 @@ export default function VariantRowEditor({
                 onClick={() =>
                   onChange({ ...variant, stock: Math.max(0, (Number(variant.stock) || 0) - 1) })
                 }
-                className="px-1.5 py-1.5 text-muted hover:text-ink hover:bg-subtle cursor-pointer"
+                className="px-2 py-1.5 text-muted hover:text-ink hover:bg-subtle cursor-pointer shrink-0"
               >
                 <Minus className="w-3 h-3" />
               </button>
               <input
-                type="number"
-                min="0"
-                value={variant.stock}
-                onWheel={(e) => e.currentTarget.blur()}
-                onChange={(e) =>
+                type="text"
+                inputMode="numeric"
+                aria-label={`Stock for ${variant.name || 'size'}`}
+                value={String(variant.stock ?? 0)}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, '');
                   onChange({
                     ...variant,
-                    stock: Math.max(0, parseInt(e.target.value, 10) || 0),
-                  })
-                }
-                className="w-full min-w-0 py-1.5 bg-transparent text-xs font-bold text-center text-ink focus:outline-none"
+                    stock: digits === '' ? 0 : parseInt(digits, 10),
+                  });
+                }}
+                className="w-full min-w-[2.25rem] py-1.5 bg-transparent text-xs font-bold text-center text-ink focus:outline-none"
               />
               <button
                 type="button"
@@ -212,7 +213,7 @@ export default function VariantRowEditor({
                 onClick={() =>
                   onChange({ ...variant, stock: (Number(variant.stock) || 0) + 1 })
                 }
-                className="px-1.5 py-1.5 text-muted hover:text-ink hover:bg-subtle cursor-pointer"
+                className="px-2 py-1.5 text-muted hover:text-ink hover:bg-subtle cursor-pointer shrink-0"
               >
                 <Plus className="w-3 h-3" />
               </button>

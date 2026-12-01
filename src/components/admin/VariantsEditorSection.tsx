@@ -235,10 +235,11 @@ export default function VariantsEditorSection({
                     Set all stock:
                   </span>
                   <input
-                    type="number"
-                    min="0"
+                    type="text"
+                    inputMode="numeric"
+                    aria-label="Stock amount to apply to all sizes"
                     value={batchStockInput}
-                    onChange={(e) => setBatchStockInput(e.target.value)}
+                    onChange={(e) => setBatchStockInput(e.target.value.replace(/\D/g, ''))}
                     className="w-16 px-2 py-1 bg-surface border border-line rounded-xl text-xs font-bold text-center text-ink focus:outline-none focus:border-brand"
                   />
                   <button
