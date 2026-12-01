@@ -95,14 +95,22 @@ export default function OrderInvoiceModal({ order, onClose }: OrderInvoiceModalP
           {/* Header */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-line pb-6 gap-4">
             <div>
-              <div className="relative w-36 h-10 mb-1">
+              <div className="flex items-center gap-2.5 mb-1.5">
                 <Image
-                  src="/images/ishara-logo.png"
-                  alt={settings.storeName || 'Ishara Luxury'}
-                  fill
+                  src="/images/ishara-emblem.png"
+                  alt=""
+                  width={34}
+                  height={34}
                   loading="eager"
-                  sizes="144px"
-                  className="object-contain"
+                  className="w-8 h-8 object-contain shrink-0"
+                />
+                <Image
+                  src="/images/ishara-wordmark.png"
+                  alt={settings.storeName || 'Ishara Luxury'}
+                  width={130}
+                  height={31}
+                  loading="eager"
+                  className="h-7 w-auto object-contain"
                 />
               </div>
               <p className="text-[11px] text-muted">

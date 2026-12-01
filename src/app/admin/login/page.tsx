@@ -52,14 +52,24 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md bg-inverse-raised border border-inverse-line rounded-3xl p-8 sm:p-10 shadow-2xl relative z-10 space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-3">
-          <div className="relative w-40 h-14 mx-auto">
+          <div className="flex items-center justify-center gap-3">
+            <div className="bg-page p-1 rounded-full shrink-0">
+              <Image
+                src="/images/ishara-emblem.png"
+                alt=""
+                width={42}
+                height={42}
+                priority
+                className="w-10 h-10 object-contain"
+              />
+            </div>
             <Image
-              src="/images/ishara-logo.png"
+              src="/images/ishara-wordmark-light.png"
               alt="Ishara Brand"
-              fill
-              sizes="160px"
-              className="object-contain brightness-125"
+              width={140}
+              height={34}
               priority
+              className="h-8 w-auto object-contain"
             />
           </div>
           <div>

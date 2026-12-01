@@ -81,14 +81,24 @@ export default function AdminShell({
   if (isAuthenticated === null) {
     return (
       <div className="min-h-screen bg-inverse flex flex-col items-center justify-center p-4">
-        <div className="relative w-40 h-14 mb-4 animate-pulse">
+        <div className="flex items-center gap-3 mb-4 animate-pulse">
+          <div className="bg-page p-1 rounded-full shrink-0">
+            <Image
+              src="/images/ishara-emblem.png"
+              alt=""
+              width={40}
+              height={40}
+              loading="eager"
+              className="w-9 h-9 object-contain"
+            />
+          </div>
           <Image
-            src="/images/ishara-logo.png"
+            src="/images/ishara-wordmark-light.png"
             alt="Ishara Admin"
-            fill
+            width={136}
+            height={33}
             loading="eager"
-            sizes="160px"
-            className="object-contain brightness-125"
+            className="h-8 w-auto object-contain"
           />
         </div>
         <div className="flex items-center gap-2 text-rose-300 text-xs font-semibold">
@@ -126,14 +136,24 @@ export default function AdminShell({
     <div className="min-h-screen bg-page flex flex-col md:flex-row">
       {/* Mobile Header Bar */}
       <div className="md:hidden print:hidden bg-inverse border-b border-inverse-line px-4 py-3 flex items-center justify-between sticky top-0 z-40">
-        <div className="relative w-28 h-8">
+        <div className="flex items-center gap-2">
+          <div className="bg-page p-0.5 rounded-full shrink-0">
+            <Image
+              src="/images/ishara-emblem.png"
+              alt=""
+              width={28}
+              height={28}
+              loading="eager"
+              className="w-7 h-7 object-contain"
+            />
+          </div>
           <Image
-            src="/images/ishara-logo.png"
+            src="/images/ishara-wordmark-light.png"
             alt="Ishara Admin"
-            fill
+            width={104}
+            height={25}
             loading="eager"
-            sizes="112px"
-            className="object-contain brightness-125"
+            className="h-6 w-auto object-contain"
           />
         </div>
         <button
@@ -154,17 +174,27 @@ export default function AdminShell({
         <div className="overflow-y-auto">
           {/* Brand header */}
           <div className="p-6 border-b border-inverse-line hidden md:block">
-            <div className="relative w-36 h-10">
+            <div className="flex items-center gap-2.5">
+              <div className="bg-page p-0.5 rounded-full shrink-0">
+                <Image
+                  src="/images/ishara-emblem.png"
+                  alt=""
+                  width={34}
+                  height={34}
+                  loading="eager"
+                  className="w-8 h-8 object-contain"
+                />
+              </div>
               <Image
-                src="/images/ishara-logo.png"
+                src="/images/ishara-wordmark-light.png"
                 alt="Ishara Backoffice"
-                fill
+                width={120}
+                height={29}
                 loading="eager"
-                sizes="144px"
-                className="object-contain brightness-125"
+                className="h-7 w-auto object-contain"
               />
             </div>
-            <span className="text-xs font-bold uppercase tracking-wider text-inverse-accent block mt-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-inverse-accent block mt-2.5">
               Merchant Admin Portal
             </span>
           </div>

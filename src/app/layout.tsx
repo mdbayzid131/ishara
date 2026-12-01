@@ -39,10 +39,10 @@ export const metadata: Metadata = {
     siteName: 'Ishara Bangladesh',
     images: [
       {
-        url: '/images/ishara-logo.png',
-        width: 800,
-        height: 600,
-        alt: 'Ishara Brand',
+        url: '/images/ishara-og.png',
+        width: 1200,
+        height: 630,
+        alt: 'Ishara — An Expression of You',
       },
     ],
     locale: 'en_BD',

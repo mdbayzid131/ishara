@@ -84,7 +84,11 @@ export async function POST(req: NextRequest) {
     const result = categorySchema.safeParse(body);
 
     if (!result.success) {
-      return NextResponse.json({ error: result.error.format() }, { status: 400 });
+      const issue = result.error.issues[0];
+      return NextResponse.json(
+        { error: issue?.message || 'Invalid category details' },
+        { status: 400 }
+      );
     }
 
     const db = await connectToDatabase();
@@ -98,6 +102,9 @@ export async function POST(req: NextRequest) {
     const newCategory = await Category.create(result.data);
     return NextResponse.json({ success: true, category: newCategory }, { status: 201 });
   } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 11000) {
+      return NextResponse.json({ error: 'A category with this URL slug already exists.' }, { status: 409 });
+    }
     console.error('Categories POST error:', error);
     return NextResponse.json(
       { error: 'Failed to create category' },

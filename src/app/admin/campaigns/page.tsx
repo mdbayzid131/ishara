@@ -11,6 +11,7 @@ import {
   Copy,
   Trash2,
   RefreshCw,
+  X,
 } from 'lucide-react';
 
 interface PromoCodeItem {
@@ -36,6 +37,11 @@ export default function AdminCampaignsPage() {
   const [discountValue, setDiscountValue] = useState<number>(10);
   const [minSpend, setMinSpend] = useState<number>(1500);
   const [isCreating, setIsCreating] = useState(false);
+  const [modalError, setModalError] = useState('');
+
+  // Delete confirmation modal state
+  const [pendingDeletePromo, setPendingDeletePromo] = useState<PromoCodeItem | null>(null);
+  const [isDeletingPromo, setIsDeletingPromo] = useState(false);
 
   // Announcement bar state
   const [announcementText, setAnnouncementText] = useState('');
@@ -86,6 +92,7 @@ export default function AdminCampaignsPage() {
     e.preventDefault();
     if (!code.trim()) return;
     setIsCreating(true);
+    setModalError('');
     setErrorMsg('');
 
     try {
@@ -110,23 +117,29 @@ export default function AdminCampaignsPage() {
       setDiscountValue(10);
       setMinSpend(1500);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to create promo code.');
+      setModalError(err instanceof Error ? err.message : 'Failed to create promo code.');
     } finally {
       setIsCreating(false);
     }
   };
 
-  const handleDeletePromo = async (id: string) => {
+  const handleConfirmDeletePromo = async () => {
+    if (!pendingDeletePromo) return;
+    setIsDeletingPromo(true);
     setErrorMsg('');
     try {
-      const res = await fetch(`/api/admin/promos/${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/admin/promos/${pendingDeletePromo.id}`, { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to delete promo code.');
       }
-      setPromos((prev) => prev.filter((p) => p.id !== id));
+      setPromos((prev) => prev.filter((p) => p.id !== pendingDeletePromo.id));
+      setPendingDeletePromo(null);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to delete promo code.');
+      setPendingDeletePromo(null);
+    } finally {
+      setIsDeletingPromo(false);
     }
   };
 
@@ -198,7 +211,10 @@ export default function AdminCampaignsPage() {
             <span>Refresh</span>
           </button>
           <button
-            onClick={() => setIsModalOpen(true)}
+            onClick={() => {
+              setModalError('');
+              setIsModalOpen(true);
+            }}
             className="px-4 py-2.5 bg-brand hover:bg-brand-hover text-on-primary text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -369,7 +385,7 @@ export default function AdminCampaignsPage() {
                           {p.status === 'active' ? 'Pause' : 'Activate'}
                         </button>
                         <button
-                          onClick={() => handleDeletePromo(p.id)}
+                          onClick={() => setPendingDeletePromo(p)}
                           className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
                           title="Delete promo"
                         >
@@ -389,7 +405,24 @@ export default function AdminCampaignsPage() {
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-surface w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-line p-6 space-y-5">
-            <h3 className="text-base font-bold text-ink">New Promo Code</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-ink">New Promo Code</h3>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="p-1.5 text-muted hover:text-ink rounded-xl transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {modalError && (
+              <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+                <span>{modalError}</span>
+              </div>
+            )}
 
             <form onSubmit={handleCreatePromo} className="space-y-4">
               <div>
@@ -468,6 +501,60 @@ export default function AdminCampaignsPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Promo Confirmation Modal */}
+      {pendingDeletePromo && (
+        <div className="fixed inset-0 z-50 bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface w-full max-w-md rounded-3xl shadow-2xl border border-line overflow-hidden">
+            <div className="p-5 bg-page border-b border-line flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center justify-center">
+                  <Trash2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-ink">Delete Promo Code</h3>
+                  <p className="text-[11px] font-mono text-muted">{pendingDeletePromo.code}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isDeletingPromo}
+                onClick={() => setPendingDeletePromo(null)}
+                className="p-1.5 text-muted hover:text-ink rounded-xl transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <p className="text-xs text-muted leading-relaxed">
+                Are you sure you want to delete promo code{' '}
+                <strong className="font-mono text-ink">{pendingDeletePromo.code}</strong>? Customers will no longer be able to apply it at checkout.
+              </p>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={isDeletingPromo}
+                  onClick={() => setPendingDeletePromo(null)}
+                  className="px-4 py-2 bg-page hover:bg-subtle border border-line text-ink text-xs font-bold rounded-xl transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeletingPromo}
+                  onClick={handleConfirmDeletePromo}
+                  className="px-4 py-2 bg-red-700 hover:bg-red-800 text-on-primary text-xs font-bold rounded-xl transition-colors shadow-xs"
+                >
+                  {isDeletingPromo ? 'Deleting...' : 'Delete Promo'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

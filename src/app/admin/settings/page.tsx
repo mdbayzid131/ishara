@@ -50,23 +50,27 @@ export default function AdminSettingsPage() {
 
     try {
       const res = await fetch('/api/admin/settings', {
-        method: 'PUT',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          storeName,
-          phone,
-          supportEmail,
+          storeName: storeName.trim(),
+          phone: phone.trim(),
+          supportEmail: supportEmail.trim(),
           insideDhakaFee: Number(insideDhakaFee),
           outsideDhakaFee: Number(outsideDhakaFee),
           freeShippingThreshold: Number(freeShippingThreshold),
-          metaPixelId,
+          metaPixelId: metaPixelId.trim(),
         }),
       });
 
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to save settings');
+        const msg =
+          typeof data.error === 'string'
+            ? data.error
+            : 'Invalid settings. Check email format and ensure Meta Pixel ID is numeric (5-25 digits) or blank.';
+        throw new Error(msg);
       }
 
       setStatusMsg({ type: 'success', text: 'Store settings saved successfully!' });

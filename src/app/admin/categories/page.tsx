@@ -22,6 +22,10 @@ export default function AdminCategoriesPage() {
   // Modal states
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<CategoryItem | null>(null);
+  const [modalError, setModalError] = useState('');
+  const [pendingDeleteCategory, setPendingDeleteCategory] = useState<CategoryItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   // Form states
   const [formName, setFormName] = useState('');
@@ -61,6 +65,7 @@ export default function AdminCategoriesPage() {
     setFormDescription('');
     setFormImage('https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80');
     setEditingCategory(null);
+    setModalError('');
     setIsAddModalOpen(true);
   };
 
@@ -70,6 +75,7 @@ export default function AdminCategoriesPage() {
     setFormSlug(cat.slug);
     setFormDescription(cat.description || '');
     setFormImage(cat.image);
+    setModalError('');
     setIsAddModalOpen(true);
   };
 
@@ -88,11 +94,12 @@ export default function AdminCategoriesPage() {
   const handleSaveCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim() || !formSlug.trim()) {
-      setFeedback({ type: 'error', text: 'Name and slug are required.' });
+      setModalError('Name and slug are required.');
       return;
     }
 
     setIsSubmitting(true);
+    setModalError('');
     setFeedback(null);
 
     try {
@@ -109,7 +116,9 @@ export default function AdminCategoriesPage() {
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to update category');
+        if (!res.ok) {
+          throw new Error(typeof data.error === 'string' ? data.error : 'Failed to update category');
+        }
 
         setFeedback({ type: 'success', text: `Category "${formName}" updated!` });
       } else {
@@ -124,7 +133,9 @@ export default function AdminCategoriesPage() {
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to create category');
+        if (!res.ok) {
+          throw new Error(typeof data.error === 'string' ? data.error : 'Failed to create category');
+        }
 
         setFeedback({ type: 'success', text: `Category "${formName}" added successfully!` });
       }
@@ -133,32 +144,36 @@ export default function AdminCategoriesPage() {
       fetchCategories();
       setTimeout(() => setFeedback(null), 4000);
     } catch (err: unknown) {
-      setFeedback({
-        type: 'error',
-        text: err instanceof Error ? err.message : 'Error saving category.',
-      });
+      setModalError(err instanceof Error ? err.message : 'Error saving category.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleDeleteCategory = async (cat: CategoryItem) => {
-    if (!confirm(`Are you sure you want to delete category "${cat.name}"?`)) return;
+  const handleDeleteCategory = (cat: CategoryItem) => {
+    setDeleteError('');
+    setPendingDeleteCategory(cat);
+  };
+
+  const handleConfirmDeleteCategory = async () => {
+    if (!pendingDeleteCategory) return;
+    setIsDeleting(true);
+    setDeleteError('');
 
     try {
-      const targetId = cat._id || cat.id || cat.slug;
+      const targetId = pendingDeleteCategory._id || pendingDeleteCategory.id || pendingDeleteCategory.slug;
       const res = await fetch(`/api/categories/${targetId}`, { method: 'DELETE' });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to delete');
+      if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Failed to delete');
 
-      setFeedback({ type: 'success', text: `Category "${cat.name}" removed.` });
+      setFeedback({ type: 'success', text: `Category "${pendingDeleteCategory.name}" removed.` });
       setCategories((prev) => prev.filter((c) => (c._id || c.id || c.slug) !== targetId));
+      setPendingDeleteCategory(null);
       setTimeout(() => setFeedback(null), 4000);
     } catch (err: unknown) {
-      setFeedback({
-        type: 'error',
-        text: err instanceof Error ? err.message : 'Error deleting category.',
-      });
+      setDeleteError(err instanceof Error ? err.message : 'Error deleting category.');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -281,6 +296,12 @@ export default function AdminCategoriesPage() {
             </div>
 
             <form onSubmit={handleSaveCategory} className="p-6 space-y-4">
+              {modalError && (
+                <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+                  <span>{modalError}</span>
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1.5">
                   Category Name *
@@ -352,6 +373,71 @@ export default function AdminCategoriesPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Category Confirmation Modal */}
+      {pendingDeleteCategory && (
+        <div className="fixed inset-0 z-50 bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface w-full max-w-md rounded-3xl shadow-2xl border border-line overflow-hidden">
+            <div className="p-5 bg-page border-b border-line flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center justify-center">
+                  <Trash2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-ink">Delete Category</h3>
+                  <p className="text-[11px] text-muted">{pendingDeleteCategory.name}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setPendingDeleteCategory(null)}
+                className="p-1.5 text-muted hover:text-ink rounded-xl transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <p className="text-xs text-muted leading-relaxed">
+                Are you sure you want to delete <strong className="text-ink">{pendingDeleteCategory.name}</strong>?
+              </p>
+
+              {(pendingDeleteCategory.itemCount || 0) > 0 && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
+                  Warning: <strong>{pendingDeleteCategory.itemCount}</strong> products currently use this category. Reassign those products to another category so storefront category links continue working cleanly.
+                </div>
+              )}
+
+              {deleteError && (
+                <p role="alert" className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
+                  {deleteError}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={() => setPendingDeleteCategory(null)}
+                  className="px-4 py-2 bg-page hover:bg-subtle border border-line text-ink text-xs font-bold rounded-xl transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={handleConfirmDeleteCategory}
+                  className="px-4 py-2 bg-red-700 hover:bg-red-800 text-on-primary text-xs font-bold rounded-xl transition-colors shadow-xs"
+                >
+                  {isDeleting ? 'Deleting...' : 'Delete Category'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

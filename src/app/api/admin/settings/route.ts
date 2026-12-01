@@ -12,8 +12,8 @@ const updateSettingsSchema = z.object({
   outsideDhakaFee: z.number().min(0).default(130),
   freeShippingThreshold: z.number().min(0).default(3000),
   metaPixelId: z.string().regex(/^(?:\d{5,25})?$/, 'Use a numeric Meta Pixel ID or leave it empty.').optional().default(''),
-  announcementText: z.string().max(240).optional().default(''),
-  announcementTextBn: z.string().max(240).optional().default(''),
+  announcementText: z.string().max(240).optional(),
+  announcementTextBn: z.string().max(240).optional(),
 });
 
 const patchSettingsSchema = z.object({
@@ -67,7 +67,8 @@ export async function PUT(req: NextRequest) {
     const result = updateSettingsSchema.safeParse(body);
 
     if (!result.success) {
-      return NextResponse.json({ error: result.error.format() }, { status: 400 });
+      const issue = result.error.issues[0];
+      return NextResponse.json({ error: issue?.message || 'Invalid store settings' }, { status: 400 });
     }
 
     const db = await connectToDatabase();
@@ -102,7 +103,8 @@ export async function PATCH(req: NextRequest) {
     const result = patchSettingsSchema.safeParse(body);
 
     if (!result.success) {
-      return NextResponse.json({ error: result.error.format() }, { status: 400 });
+      const issue = result.error.issues[0];
+      return NextResponse.json({ error: issue?.message || 'Invalid store settings' }, { status: 400 });
     }
 
     const db = await connectToDatabase();

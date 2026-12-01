@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import { Search, ShoppingBag, Menu, X, ArrowUpRight, Truck, Wallet, RotateCcw, Phone, Heart, UserRound } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
@@ -70,8 +71,22 @@ export default function Navbar() {
 
       <div className="studio-nav">
         <Link className="compact-brand" href="/" aria-label="Ishara home" onClick={() => setMenu(false)}>
-          <span className="brand-monogram">I<span>.</span></span>
-          <span>ISHARA<span className="brand-dot">.</span></span>
+          <Image
+            src="/images/ishara-emblem.png"
+            alt=""
+            width={36}
+            height={36}
+            loading="eager"
+            className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0"
+          />
+          <Image
+            src="/images/ishara-wordmark.png"
+            alt="ISHARA"
+            width={125}
+            height={30}
+            loading="eager"
+            className="h-6 sm:h-7 w-auto object-contain"
+          />
         </Link>
 
         <nav aria-label="Main navigation" className="desktop-nav">

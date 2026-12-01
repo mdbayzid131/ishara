@@ -399,7 +399,7 @@ function ShopContent() {
               </label>
               <input
                 type="range"
-                min="500"
+                min="0"
                 max={priceCeiling}
                 aria-label="Maximum price"
                 step="250"
@@ -440,12 +440,26 @@ function ShopContent() {
               </div>
             </div>
 
-            <button
-              onClick={() => setIsMobileFilterOpen(false)}
-              className="w-full py-3 bg-brand text-on-primary text-xs font-bold rounded-xl mt-6 shadow-md"
-            >
-              Apply Filters
-            </button>
+            <div className="flex gap-2 mt-6">
+              {(selectedCategory !== 'all' || maxPrice < priceCeiling || searchQuery || sortBy !== 'featured') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetFilters();
+                    setIsMobileFilterOpen(false);
+                  }}
+                  className="px-4 py-3 bg-page border border-line text-ink text-xs font-bold rounded-xl"
+                >
+                  Reset
+                </button>
+              )}
+              <button
+                onClick={() => setIsMobileFilterOpen(false)}
+                className="flex-1 py-3 bg-brand text-on-primary text-xs font-bold rounded-xl shadow-md"
+              >
+                Apply Filters
+              </button>
+            </div>
           </div>
         </div>
       )}

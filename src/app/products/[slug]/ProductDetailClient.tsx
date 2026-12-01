@@ -254,6 +254,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                       const isSelected = selectedVariant?.sku
                         ? selectedVariant.sku === variant.sku
                         : selectedVariant?.id === (variant.id || (variant as unknown as { _id?: string })._id);
+                      const variantOutOfStock = variant.stock <= 0;
                       return (
                         <button
                           key={variant.sku || variant.id || (variant as unknown as { _id?: string })._id}
@@ -266,11 +267,16 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                           className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all border ${
                             isSelected
                               ? 'border-brand bg-brand text-on-primary shadow-xs'
+                              : variantOutOfStock
+                              ? 'border-line bg-subtle text-muted opacity-70 hover:opacity-100'
                               : 'border-line bg-surface text-ink hover:bg-subtle'
                           }`}
                         >
                           {isSelected && <Check className="w-3.5 h-3.5" />}
-                          <span>{variant.name}</span>
+                          <span className={variantOutOfStock ? 'line-through' : ''}>{variant.name}</span>
+                          {variantOutOfStock && (
+                            <span className="text-[10px] font-normal opacity-90">(Sold out)</span>
+                          )}
                         </button>
                       );
                     })}
