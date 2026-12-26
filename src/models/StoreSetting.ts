@@ -18,8 +18,8 @@ const StoreSettingSchema = new Schema<IStoreSetting>(
   {
     key: { type: String, required: true, unique: true, default: 'global_store_settings' },
     storeName: { type: String, default: 'Ishara Lifestyle' },
-    phone: { type: String, default: '+880 1711-223344' },
-    supportEmail: { type: String, default: 'support@ishara.com.bd' },
+    phone: { type: String, default: '+880 1893-032348' },
+    supportEmail: { type: String, default: 'shoppingishara@gmail.com' },
     insideDhakaFee: { type: Number, default: 70 },
     outsideDhakaFee: { type: Number, default: 130 },
     freeShippingThreshold: { type: Number, default: 3000 },

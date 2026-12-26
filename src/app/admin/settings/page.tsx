@@ -5,8 +5,8 @@ import { Save, CheckCircle2, AlertCircle, RefreshCw, KeyRound } from 'lucide-rea
 
 export default function AdminSettingsPage() {
   const [storeName, setStoreName] = useState('Ishara Lifestyle');
-  const [phone, setPhone] = useState('+880 1711-223344');
-  const [supportEmail, setSupportEmail] = useState('support@ishara.com.bd');
+  const [phone, setPhone] = useState('+880 1893-032348');
+  const [supportEmail, setSupportEmail] = useState('shoppingishara@gmail.com');
   const [insideDhakaFee, setInsideDhakaFee] = useState(70);
   const [outsideDhakaFee, setOutsideDhakaFee] = useState(130);
   const [freeShippingThreshold, setFreeShippingThreshold] = useState(3000);

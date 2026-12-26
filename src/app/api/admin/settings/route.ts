@@ -6,8 +6,8 @@ import { ADMIN_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 
 const updateSettingsSchema = z.object({
   storeName: z.string().min(2).default('Ishara Lifestyle'),
-  phone: z.string().min(5).default('+880 1711-223344'),
-  supportEmail: z.string().email().default('support@ishara.com.bd'),
+  phone: z.string().min(5).default('+880 1893-032348'),
+  supportEmail: z.string().email().default('shoppingishara@gmail.com'),
   insideDhakaFee: z.number().min(0).default(70),
   outsideDhakaFee: z.number().min(0).default(130),
   freeShippingThreshold: z.number().min(0).default(3000),
@@ -30,8 +30,8 @@ const patchSettingsSchema = z.object({
 
 const DEFAULT_SETTINGS = {
   storeName: 'Ishara Lifestyle',
-  phone: '+880 1711-223344',
-  supportEmail: 'support@ishara.com.bd',
+  phone: '+880 1893-032348',
+  supportEmail: 'shoppingishara@gmail.com',
   insideDhakaFee: 70,
   outsideDhakaFee: 130,
   freeShippingThreshold: 3000,

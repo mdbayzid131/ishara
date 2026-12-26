@@ -6,8 +6,8 @@ import { useHydrated } from '@/lib/use-hydrated';
 
 const initialSettings = {
   storeName: 'Ishara',
-  phone: '+880 1711-223344',
-  supportEmail: 'support@ishara.com.bd',
+  phone: process.env.NEXT_PUBLIC_STORE_PHONE || '+880 1893-032348',
+  supportEmail: 'shoppingishara@gmail.com',
   metaPixelId: '',
   insideDhakaFee: 70,
   outsideDhakaFee: 130,

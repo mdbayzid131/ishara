@@ -15,7 +15,7 @@ const FAQS = [
   },
   {
     q: 'What is your exchange and return policy?',
-    a: 'We offer an easy 7-day exchange guarantee. If there is any defect or size issue, simply notify our WhatsApp support (+880 1711-223344) within 7 days and we will arrange a replacement.',
+    a: 'We offer an easy 7-day exchange guarantee. If there is any defect or size issue, simply notify our WhatsApp support (+880 1893-032348) within 7 days and we will arrange a replacement.',
   },
   {
     q: 'Do I need an account to place an order?',
