@@ -8,7 +8,7 @@ import './palette.css';
 import './interactions.css';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { StoreProvider } from '@/context/StoreContext';
-import { getServerStoreSettings } from '@/lib/store-settings';
+import { FALLBACK_STORE_SETTINGS, getServerStoreSettings } from '@/lib/store-settings';
 import { CartProvider } from '@/context/CartContext';
 import { CustomerProvider } from '@/context/CustomerContext';
 import Navbar from '@/components/layout/Navbar';
@@ -54,31 +54,60 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+function AppProviders({
+  serverSettings,
+  children,
+}: {
+  serverSettings: typeof FALLBACK_STORE_SETTINGS;
+  children: React.ReactNode;
+}) {
+  return (
+    <StoreProvider serverSettings={serverSettings}>
+      <CustomerProvider>
+        <AnalyticsTracker />
+        <WishlistProvider>
+          <CartProvider>
+            <Suspense fallback={null}>
+              <Navbar />
+            </Suspense>
+            <Suspense fallback={null}>
+              <CartDrawer />
+            </Suspense>
+            <main id="main-content" className="flex-1 storefront-content">
+              {process.env.NODE_ENV !== 'production' && process.env.ISHARA_DEMO_MODE === '1' && (
+                <div role="status" className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs text-amber-900">
+                  Preview mode · Sample products. Orders are disabled until the database is connected.
+                </div>
+              )}
+              {children}
+            </main>
+            <Suspense fallback={null}>
+              <Footer />
+            </Suspense>
+          </CartProvider>
+        </WishlistProvider>
+      </CustomerProvider>
+    </StoreProvider>
+  );
+}
+
+async function LiveStoreProviders({ children }: { children: React.ReactNode }) {
+  const serverSettings = await getServerStoreSettings();
+  return <AppProviders serverSettings={serverSettings}>{children}</AppProviders>;
+}
+
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const serverSettings = await getServerStoreSettings();
   return (
     <html lang="en" className={`${jakarta.variable} ${notoBengali.variable}`} data-scroll-behavior="smooth">
       <body className="min-h-screen flex flex-col bg-page text-ink antialiased">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-surface focus:p-3 focus:rounded-lg">Skip to content</a>
-        <StoreProvider serverSettings={serverSettings}><CustomerProvider><AnalyticsTracker /><WishlistProvider><CartProvider>
-          <Suspense fallback={null}>
-            <Navbar />
-          </Suspense>
-          <Suspense fallback={null}>
-            <CartDrawer />
-          </Suspense>
-          <main id="main-content" className="flex-1 storefront-content">
-            {process.env.NODE_ENV !== 'production' && process.env.ISHARA_DEMO_MODE === '1' && <div role="status" className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs text-amber-900">Preview mode · Sample products. Orders are disabled until the database is connected.</div>}
-            {children}
-          </main>
-          <Suspense fallback={null}>
-            <Footer />
-          </Suspense>
-        </CartProvider></WishlistProvider></CustomerProvider></StoreProvider>
+        <Suspense fallback={<AppProviders serverSettings={FALLBACK_STORE_SETTINGS}>{children}</AppProviders>}>
+          <LiveStoreProviders>{children}</LiveStoreProviders>
+        </Suspense>
       </body>
     </html>
   );
