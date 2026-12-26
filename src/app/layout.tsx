@@ -103,7 +103,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${jakarta.variable} ${notoBengali.variable}`} data-scroll-behavior="smooth">
-      <body className="min-h-screen flex flex-col bg-page text-ink antialiased">
+      <body className="min-h-screen flex flex-col bg-page text-ink antialiased" suppressHydrationWarning>
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-surface focus:p-3 focus:rounded-lg">Skip to content</a>
         <Suspense fallback={<AppProviders serverSettings={FALLBACK_STORE_SETTINGS}>{children}</AppProviders>}>
           <LiveStoreProviders>{children}</LiveStoreProviders>
