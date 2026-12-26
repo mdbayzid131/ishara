@@ -8,6 +8,7 @@ import './palette.css';
 import './interactions.css';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { StoreProvider } from '@/context/StoreContext';
+import { getServerStoreSettings } from '@/lib/store-settings';
 import { CartProvider } from '@/context/CartContext';
 import { CustomerProvider } from '@/context/CustomerContext';
 import Navbar from '@/components/layout/Navbar';
@@ -53,16 +54,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const serverSettings = await getServerStoreSettings();
   return (
     <html lang="en" className={`${jakarta.variable} ${notoBengali.variable}`} data-scroll-behavior="smooth">
       <body className="min-h-screen flex flex-col bg-page text-ink antialiased">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-surface focus:p-3 focus:rounded-lg">Skip to content</a>
-        <StoreProvider><CustomerProvider><AnalyticsTracker /><WishlistProvider><CartProvider>
+        <StoreProvider serverSettings={serverSettings}><CustomerProvider><AnalyticsTracker /><WishlistProvider><CartProvider>
           <Suspense fallback={null}>
             <Navbar />
           </Suspense>

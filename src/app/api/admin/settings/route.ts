@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { z } from 'zod';
 import { connectToDatabase } from '@/lib/db/connect';
 import { StoreSetting } from '@/models/StoreSetting';
@@ -84,6 +85,7 @@ export async function PUT(req: NextRequest) {
       { $set: result.data },
       { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     );
+    revalidateTag('store-settings', 'max');
 
     return NextResponse.json({ success: true, settings: updated });
   } catch (error) {
@@ -120,6 +122,7 @@ export async function PATCH(req: NextRequest) {
       { $set: result.data },
       { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     );
+    revalidateTag('store-settings', 'max');
 
     return NextResponse.json({ success: true, settings: updated });
   } catch (error) {

@@ -2,9 +2,9 @@
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { Category } from '@/types';
-import { useHydrated } from '@/lib/use-hydrated';
+import type { PublicStoreSettings } from '@/lib/store-settings';
 
-const initialSettings = {
+const defaultSettings: PublicStoreSettings = {
   storeName: 'Ishara',
   phone: process.env.NEXT_PUBLIC_STORE_PHONE || '+880 1893-032348',
   supportEmail: 'shoppingishara@gmail.com',
@@ -17,14 +17,21 @@ const initialSettings = {
 };
 
 const StoreContext = createContext({
-  settings: initialSettings,
+  settings: defaultSettings,
   categories: [] as Category[],
   settingsLoaded: false,
 });
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [settingsLoaded, setSettingsLoaded] = useState(false);
-  const [settings, setSettings] = useState(initialSettings);
+export function StoreProvider({
+  children,
+  serverSettings,
+}: {
+  children: React.ReactNode;
+  serverSettings?: Partial<PublicStoreSettings>;
+}) {
+  const mergedInitial: PublicStoreSettings = { ...defaultSettings, ...serverSettings };
+  const [settingsLoaded, setSettingsLoaded] = useState(Boolean(serverSettings));
+  const [settings, setSettings] = useState<PublicStoreSettings>(mergedInitial);
   const [categories, setCategories] = useState<Category[]>([]);
 
   useEffect(() => {
@@ -32,7 +39,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     fetch('/api/admin/settings', { signal: controller.signal })
       .then((res) => res.json())
       .then((data) => {
-        if (data.success) setSettings({ ...initialSettings, ...data.settings });
+        if (data.success) setSettings({ ...defaultSettings, ...data.settings });
       })
       .catch(() => {})
       .finally(() => {
@@ -55,9 +62,5 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useStore() {
-  const context = useContext(StoreContext);
-  const hydrated = useHydrated();
-  return hydrated
-    ? context
-    : { settings: initialSettings, categories: [] as Category[], settingsLoaded: false };
+  return useContext(StoreContext);
 }
