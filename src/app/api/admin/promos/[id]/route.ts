@@ -10,7 +10,12 @@ const updatePromoSchema = z.object({
   discountType: z.enum(['percentage', 'fixed']).optional(),
   discountValue: z.number().positive().optional(),
   minSpend: z.number().min(0).optional(),
-});
+}).refine((data) => {
+  if (data.discountType === 'percentage' && data.discountValue !== undefined && data.discountValue > 100) {
+    return false;
+  }
+  return true;
+}, { message: 'Percentage discount cannot exceed 100%' });
 
 export async function PATCH(
   req: NextRequest,

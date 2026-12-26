@@ -255,7 +255,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 <div className="mt-6 space-y-3">
                   <div className="flex justify-between items-center text-xs">
                     <span className="font-bold text-ink uppercase tracking-wider">
-                      Select Size:{' '}
+                      Select Option:{' '}
                       <span className="text-brand-ink font-semibold">{selectedVariant?.name}</span>
                     </span>
                     <span className="text-[11px] text-muted">SKU: {selectedVariant?.sku}</span>

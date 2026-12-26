@@ -40,7 +40,7 @@ async function runIntegrationTests() {
   const productPage = await fetch(`${BASE_URL}/products/${slug}`);
   const productHtml = await productPage.text();
   assert(productPage.status === 200 && productHtml.includes('| Ishara</title>'), 'Product title must be rendered on the server');
-  assert(productHtml.includes(`href="https://ishara.com.bd/products/${slug}"`), 'Product canonical URL must be rendered on the server');
+  assert(productHtml.includes('rel="canonical"') && productHtml.includes(`/products/${slug}"`), 'Product canonical URL must be rendered on the server');
   console.log('✓ Product HTML: real 404, per-product title and canonical URL');
 
   // --- TEST 2: Authoritative Server-Side Quote Engine ---

@@ -89,11 +89,26 @@ export default function AdminOrdersPage() {
 
   const filteredOrders = orders;
 
-  const handleExportCsv = () => {
-    if (filteredOrders.length === 0) return;
+  const handleExportCsv = async () => {
+    let exportList = filteredOrders;
+    if ((data?.total || 0) > filteredOrders.length) {
+      try {
+        const exportQuery = new URLSearchParams({ limit: '1000', page: '1', q: searchQuery, status: statusFilter });
+        const res = await fetch('/api/orders?' + exportQuery.toString());
+        if (res.ok) {
+          const allData = await res.json();
+          if (Array.isArray(allData.orders) && allData.orders.length > 0) {
+            exportList = allData.orders;
+          }
+        }
+      } catch {
+        // Fallback to currently loaded orders if full export fetch fails.
+      }
+    }
+    if (exportList.length === 0) return;
     const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const headers = ['Order Number', 'Date', 'Customer Name', 'Phone', 'Address', 'Zone', 'Items', 'Subtotal', 'Delivery Fee', 'Discount', 'COD Total', 'Status', 'Courier', 'Tracking Code'];
-    const rows = filteredOrders.map((o) => [
+    const rows = exportList.map((o) => [
       o.orderNumber,
       new Date(o.createdAt).toISOString(),
       o.customer.name,

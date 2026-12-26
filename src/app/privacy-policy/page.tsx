@@ -1,4 +1,10 @@
 import React from 'react';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy | Ishara',
+  description: 'Learn how Ishara collects, uses, and protects your personal information.',
+};
 
 export default function PrivacyPolicyPage() {
   return (

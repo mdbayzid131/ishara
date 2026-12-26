@@ -33,15 +33,21 @@ function TrackOrderContent() {
   const [isSearching, setIsSearching] = useState(false);
   const [result, setResult] = useState<TrackingResult | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [phoneError, setPhoneError] = useState('');
 
   const performLookup = async (rawOrder: string, rawPhone: string) => {
     setNotFound(false);
     setResult(null);
+    setPhoneError('');
 
     const cleanOrder = rawOrder.trim().toUpperCase();
     const cleanPhone = normalizePhone(rawPhone);
 
     if (!cleanOrder || !cleanPhone) return;
+    if (!/^01[3-9]\d{8}$/.test(cleanPhone)) {
+      setPhoneError('Please enter a valid 11-digit BD mobile number (e.g. 017XXXXXXXX).');
+      return;
+    }
 
     setIsSearching(true);
     try {
@@ -157,9 +163,13 @@ function TrackOrderContent() {
                   required
                   placeholder="017XXXXXXXX"
                   value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  onChange={(e) => {
+                    setPhoneNumber(e.target.value);
+                    if (phoneError) setPhoneError('');
+                  }}
                   className="w-full px-4 py-3 bg-subtle border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand focus:bg-surface"
                 />
+                {phoneError && <p className="text-xs text-red-600 mt-1">{phoneError}</p>}
               </div>
             </div>
 

@@ -11,6 +11,7 @@ import {
   Layers,
   Settings,
   Megaphone,
+  MessageSquare,
   LogOut,
   ExternalLink,
   Store,
@@ -129,6 +130,7 @@ export default function AdminShell({
     { name: 'Orders & COD', href: '/admin/orders', icon: Package },
     { name: 'Categories', href: '/admin/categories', icon: Layers },
     { name: 'Campaigns & Promos', href: '/admin/campaigns', icon: Megaphone },
+    { name: 'Messages', href: '/admin/messages', icon: MessageSquare },
     { name: 'Store Settings', href: '/admin/settings', icon: Settings },
   ];
 

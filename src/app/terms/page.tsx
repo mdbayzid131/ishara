@@ -1,4 +1,10 @@
 import React from 'react';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Terms & Conditions | Ishara',
+  description: 'Terms and conditions for shopping and ordering on Ishara Bangladesh.',
+};
 
 export default function TermsPage() {
   return (

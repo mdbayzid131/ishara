@@ -36,8 +36,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Upload up to 10 images at a time.' }, { status: 400 });
     }
 
-    const uploadDir = path.join(process.cwd(), 'uploads');
-    await mkdir(uploadDir, { recursive: true });
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+    const apiKey = process.env.CLOUDINARY_API_KEY;
+    const apiSecret = process.env.CLOUDINARY_API_SECRET;
+    const useCloudinary = Boolean(cloudName && apiKey && apiSecret);
+
+    if (!useCloudinary && process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        {
+          error:
+            'Image storage is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in Vercel Environment Variables.',
+        },
+        { status: 503 }
+      );
+    }
 
     const urls: string[] = [];
 
@@ -57,10 +69,41 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
-      const buffer = Buffer.from(await file.arrayBuffer());
-      await writeFile(path.join(uploadDir, filename), buffer);
-      urls.push(`/api/uploads/${filename}`);
+      if (useCloudinary) {
+        const timestamp = Math.floor(Date.now() / 1000);
+        const folder = 'ishara';
+        const signaturePayload = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
+        const signature = crypto.createHash('sha1').update(signaturePayload).digest('hex');
+
+        const cloudForm = new FormData();
+        cloudForm.append('file', file);
+        cloudForm.append('api_key', apiKey!);
+        cloudForm.append('timestamp', String(timestamp));
+        cloudForm.append('folder', folder);
+        cloudForm.append('signature', signature);
+
+        const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+          method: 'POST',
+          body: cloudForm,
+        });
+
+        const cloudData = await cloudRes.json();
+        if (!cloudRes.ok || !cloudData.secure_url) {
+          console.error('Cloudinary upload failed:', cloudData);
+          return NextResponse.json(
+            { error: cloudData?.error?.message || 'Cloudinary upload failed.' },
+            { status: 502 }
+          );
+        }
+        urls.push(cloudData.secure_url as string);
+      } else {
+        const uploadDir = path.join(process.cwd(), 'uploads');
+        await mkdir(uploadDir, { recursive: true });
+        const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+        const buffer = Buffer.from(await file.arrayBuffer());
+        await writeFile(path.join(uploadDir, filename), buffer);
+        urls.push(`/api/uploads/${filename}`);
+      }
     }
 
     return NextResponse.json({

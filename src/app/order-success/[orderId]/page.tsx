@@ -98,10 +98,14 @@ function OrderSuccessContent() {
     };
   }, [orderId, searchParams]);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(orderId);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(orderId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API may be unavailable in restricted webviews.
+    }
   };
 
   if (isLoading) return <div role="status" className="p-16 text-center">Verifying your order…</div>;

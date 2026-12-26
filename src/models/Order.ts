@@ -31,6 +31,7 @@ export interface IOrder extends Document {
   idempotencyKey?: string;
   orderNumber: string;
   accessToken: string;
+  customerId?: mongoose.Types.ObjectId;
   customer: {
     name: string;
     phone: string;
@@ -97,6 +98,7 @@ const OrderSchema = new Schema<IOrder>(
     idempotencyKey: { type: String, unique: true, sparse: true },
     orderNumber: { type: String, required: true, unique: true, index: true },
     accessToken: { type: String, required: true },
+    customerId: { type: Schema.Types.ObjectId, ref: 'Customer', index: true },
     customer: {
       name: { type: String, required: true, trim: true },
       phone: { type: String, required: true, trim: true, index: true },

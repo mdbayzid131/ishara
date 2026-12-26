@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'node:crypto';
 import { connectToDatabase } from '@/lib/db/connect';
 import { Order } from '@/models/Order';
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
@@ -31,7 +32,15 @@ export async function GET(
       }
 
       // Security check: Must supply matching guest accessToken or be authenticated admin
-      if (!isAdmin && (!token || token !== order.accessToken)) {
+      const tokenBuf = token ? Buffer.from(token) : null;
+      const expectedBuf = order.accessToken ? Buffer.from(order.accessToken) : null;
+      const tokensMatch = Boolean(
+        tokenBuf &&
+          expectedBuf &&
+          tokenBuf.length === expectedBuf.length &&
+          crypto.timingSafeEqual(tokenBuf, expectedBuf)
+      );
+      if (!isAdmin && !tokensMatch) {
         return NextResponse.json(
           { error: 'Unauthorized: Invalid or missing access token' },
           { status: 403 }

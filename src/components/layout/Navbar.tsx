@@ -8,6 +8,7 @@ import { Search, ShoppingBag, Menu, X, ArrowUpRight, Truck, Wallet, RotateCcw, P
 import { useCart } from '@/context/CartContext';
 import { useStore } from '@/context/StoreContext';
 import { useWishlist } from '@/context/WishlistContext';
+import { useCustomer } from '@/context/CustomerContext';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -15,6 +16,7 @@ export default function Navbar() {
   const { totalItems, setIsCartOpen } = useCart();
   const { settings } = useStore();
   const { items: saved } = useWishlist();
+  const { customer } = useCustomer();
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [query, setQuery] = useState('');
@@ -133,7 +135,12 @@ export default function Navbar() {
             {saved.length > 0 && <span>{saved.length}</span>}
           </Link>
 
-          <Link href="/track-order" aria-label="Track your order" className="nav-orders">
+          <Link
+            href={customer ? '/account' : '/login'}
+            aria-label={customer ? 'My account' : 'Sign in or create account'}
+            title={customer ? `Account (${customer.name})` : 'Sign in'}
+            className="nav-orders"
+          >
             <UserRound size={19} />
           </Link>
 
@@ -181,6 +188,7 @@ export default function Navbar() {
             ...links,
             ['Dresses', '/shop?category=dresses'],
             ['Beauty', '/shop?category=beauty'],
+            [customer ? 'My account' : 'Sign in', customer ? '/account' : '/login'],
             ['Track order', '/track-order'],
             ['Saved items', '/wishlist'],
           ].map(([label, href]) => (

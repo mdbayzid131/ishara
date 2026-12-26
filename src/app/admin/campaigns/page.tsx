@@ -10,6 +10,7 @@ import {
   AlertCircle,
   Copy,
   Trash2,
+  Pencil,
   RefreshCw,
   X,
 } from 'lucide-react';
@@ -45,8 +46,17 @@ export default function AdminCampaignsPage() {
 
   // Announcement bar state
   const [announcementText, setAnnouncementText] = useState('');
+  const [announcementTextBn, setAnnouncementTextBn] = useState('');
   const [isSavingBanner, setIsSavingBanner] = useState(false);
   const [isAnnouncementSaved, setIsAnnouncementSaved] = useState(false);
+
+  // Edit promo state
+  const [editingPromo, setEditingPromo] = useState<PromoCodeItem | null>(null);
+  const [editType, setEditType] = useState<'percentage' | 'fixed'>('percentage');
+  const [editValue, setEditValue] = useState<number>(10);
+  const [editMinSpend, setEditMinSpend] = useState<number>(0);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [editError, setEditError] = useState('');
 
   const loadData = async () => {
     setIsLoading(true);
@@ -66,6 +76,7 @@ export default function AdminCampaignsPage() {
         const settingsData = await settingsRes.json();
         if (settingsData?.success && settingsData.settings) {
           setAnnouncementText(settingsData.settings.announcementText || '');
+          setAnnouncementTextBn(settingsData.settings.announcementTextBn || '');
         }
       }
     } catch (err) {
@@ -162,6 +173,42 @@ export default function AdminCampaignsPage() {
     }
   };
 
+  const openEditPromo = (promo: PromoCodeItem) => {
+    setEditingPromo(promo);
+    setEditType(promo.discountType);
+    setEditValue(promo.discountValue);
+    setEditMinSpend(promo.minSpend || 0);
+    setEditError('');
+  };
+
+  const handleSaveEditPromo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPromo) return;
+    setIsSavingEdit(true);
+    setEditError('');
+    try {
+      const res = await fetch(`/api/admin/promos/${editingPromo.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          discountType: editType,
+          discountValue: Number(editValue),
+          minSpend: Number(editMinSpend),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to update promo code.');
+      }
+      setPromos((prev) => prev.map((p) => (p.id === editingPromo.id ? data.promo : p)));
+      setEditingPromo(null);
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Failed to update promo code.');
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
   const handleSaveAnnouncement = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSavingBanner(true);
@@ -173,6 +220,7 @@ export default function AdminCampaignsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           announcementText: announcementText.trim(),
+          announcementTextBn: announcementTextBn.trim(),
         }),
       });
       const data = await res.json();
@@ -293,21 +341,32 @@ export default function AdminCampaignsPage() {
           </div>
         )}
 
-        <form onSubmit={handleSaveAnnouncement} className="flex flex-col sm:flex-row gap-3">
-          <input
-            type="text"
-            value={announcementText}
-            onChange={(e) => setAnnouncementText(e.target.value)}
-            placeholder="e.g. Eid Offer: Use code ISHARA10 for 10% off (supports English or বাংলা)"
-            className="flex-1 px-4 py-2.5 bg-page border border-line rounded-xl text-xs text-ink focus:outline-none focus:border-brand"
-          />
-          <button
-            type="submit"
-            disabled={isSavingBanner}
-            className="px-6 py-2.5 bg-brand hover:bg-brand-hover disabled:opacity-50 text-on-primary text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
-          >
-            {isSavingBanner ? 'Saving...' : 'Save Banner to Store'}
-          </button>
+        <form onSubmit={handleSaveAnnouncement} className="space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input
+              type="text"
+              value={announcementText}
+              onChange={(e) => setAnnouncementText(e.target.value)}
+              placeholder="English: e.g. Eid Offer: Use code ISHARA10 for 10% off"
+              className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-xs text-ink focus:outline-none focus:border-brand"
+            />
+            <input
+              type="text"
+              value={announcementTextBn}
+              onChange={(e) => setAnnouncementTextBn(e.target.value)}
+              placeholder="বাংলা: যেমন ঈদ অফার: ১০% ছাড়ে কোড ISHARA10"
+              className="w-full px-4 py-2.5 bg-page border border-line rounded-xl text-xs text-ink focus:outline-none focus:border-brand"
+            />
+          </div>
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={isSavingBanner}
+              className="px-6 py-2.5 bg-brand hover:bg-brand-hover disabled:opacity-50 text-on-primary text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
+            >
+              {isSavingBanner ? 'Saving...' : 'Save Banner to Store'}
+            </button>
+          </div>
         </form>
       </div>
 
@@ -379,6 +438,13 @@ export default function AdminCampaignsPage() {
                     <td className="py-4 px-6 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
+                          onClick={() => openEditPromo(p)}
+                          className="p-1.5 text-muted hover:text-brand-ink hover:bg-page rounded-lg cursor-pointer"
+                          title="Edit promo"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
                           onClick={() => handleToggleStatus(p)}
                           className="px-2.5 py-1 border border-line rounded-lg text-[11px] font-semibold text-muted hover:bg-page cursor-pointer"
                         >
@@ -400,6 +466,92 @@ export default function AdminCampaignsPage() {
           </table>
         </div>
       </div>
+
+      {/* Edit Coupon Modal */}
+      {editingPromo && (
+        <div className="fixed inset-0 z-50 bg-overlay/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-line p-6 space-y-5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-ink">
+                Edit Promo: <span className="font-mono text-brand-ink">{editingPromo.code}</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditingPromo(null)}
+                className="p-1.5 text-muted hover:text-ink rounded-xl transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {editError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+                {editError}
+              </div>
+            )}
+            <form onSubmit={handleSaveEditPromo} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1">
+                  Discount Type
+                </label>
+                <select
+                  value={editType}
+                  onChange={(e) => setEditType(e.target.value as 'percentage' | 'fixed')}
+                  className="w-full px-3.5 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
+                >
+                  <option value="percentage">Percentage (%)</option>
+                  <option value="fixed">Fixed Amount (৳)</option>
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1">
+                    Discount Value
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={1}
+                    max={editType === 'percentage' ? 100 : undefined}
+                    value={editValue}
+                    onChange={(e) => setEditValue(Number(e.target.value))}
+                    className="w-full px-3.5 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-1">
+                    Min Spend (৳)
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={0}
+                    value={editMinSpend}
+                    onChange={(e) => setEditMinSpend(Number(e.target.value))}
+                    className="w-full px-3.5 py-2.5 bg-page border border-line rounded-xl text-sm text-ink focus:outline-none focus:border-brand"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingPromo(null)}
+                  className="px-4 py-2 rounded-xl border border-line text-xs font-bold text-muted hover:text-ink"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingEdit}
+                  className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-primary text-xs font-bold disabled:opacity-50"
+                >
+                  {isSavingEdit ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Create Coupon Modal */}
       {isModalOpen && (

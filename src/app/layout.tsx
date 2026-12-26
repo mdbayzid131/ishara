@@ -9,6 +9,7 @@ import './interactions.css';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { StoreProvider } from '@/context/StoreContext';
 import { CartProvider } from '@/context/CartContext';
+import { CustomerProvider } from '@/context/CustomerContext';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/cart/CartDrawer';
@@ -27,15 +28,17 @@ const notoBengali = Noto_Sans_Bengali({
   display: 'swap',
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.isharashop.com';
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://ishara.com.bd'),
+  metadataBase: new URL(siteUrl),
   title: 'Ishara — An Expression of You | Fashion & Beauty',
   description: 'Discover Ishara fashion, beauty and accessories in Bangladesh. 100% Cash on Delivery, 24-48h Dhaka delivery, and 7 days easy exchange.',
   keywords: ['Ishara', 'Ladies accessories Bangladesh', 'handbags Dhaka', 'jewelry online BD', 'Cash on Delivery', 'ladies fashion BD'],
   openGraph: {
     title: 'Ishara — Luxury Ladies Accessories & Lifestyle',
     description: 'Elegance in Every Detail. Handcrafted jewelry, structured luxury handbags, and lifestyle gadgets with Cash on Delivery in Bangladesh.',
-    url: 'https://ishara.com.bd',
+    url: siteUrl,
     siteName: 'Ishara Bangladesh',
     images: [
       {
@@ -59,7 +62,7 @@ export default function RootLayout({
     <html lang="en" className={`${jakarta.variable} ${notoBengali.variable}`} data-scroll-behavior="smooth">
       <body className="min-h-screen flex flex-col bg-page text-ink antialiased">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-surface focus:p-3 focus:rounded-lg">Skip to content</a>
-        <StoreProvider><AnalyticsTracker /><WishlistProvider><CartProvider>
+        <StoreProvider><CustomerProvider><AnalyticsTracker /><WishlistProvider><CartProvider>
           <Suspense fallback={null}>
             <Navbar />
           </Suspense>
@@ -73,7 +76,7 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <Footer />
           </Suspense>
-        </CartProvider></WishlistProvider></StoreProvider>
+        </CartProvider></WishlistProvider></CustomerProvider></StoreProvider>
       </body>
     </html>
   );

@@ -5,6 +5,7 @@ import { connectToDatabase } from '@/lib/db/connect';
 import { Order, OrderStatus } from '@/models/Order';
 import { Product } from '@/models/Product';
 import { canTransitionOrder } from '@/lib/order-status';
+import { notifyOrderStatusChange } from '@/lib/notifications';
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 
 const updateOrderSchema = z.object({
@@ -205,6 +206,23 @@ export async function PATCH(
         });
       } finally {
         await session.endSession();
+      }
+
+      if (updated && status && status !== existingOrder.status) {
+        await notifyOrderStatusChange(
+          {
+            orderNumber: updated.orderNumber,
+            status: updated.status,
+            totalAmount: updated.totalAmount,
+            subtotal: updated.subtotal,
+            deliveryFee: updated.deliveryFee,
+            discount: updated.discount,
+            customer: updated.customer,
+            items: updated.items,
+            courier: updated.courier,
+          },
+          existingOrder.status
+        );
       }
 
       return NextResponse.json({

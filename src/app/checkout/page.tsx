@@ -19,6 +19,7 @@ import { DELIVERY_ZONES } from '@/config/delivery';
 import { DeliveryZoneId } from '@/types';
 import { normalizePhone } from '@/lib/phone';
 import { useStore } from '@/context/StoreContext';
+import { useCustomer } from '@/context/CustomerContext';
 import { getStoredUtmParams, clearStoredUtmParams } from '@/lib/tracking/utm';
 import { trackInitiateCheckout, trackPurchase } from '@/lib/tracking/pixel';
 
@@ -26,13 +27,20 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, clearCart, isHydrated, setIsCartOpen } = useCart();
   const { settings } = useStore();
+  const { customer } = useCustomer();
 
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [address, setAddress] = useState('');
-  const [deliveryZone, setDeliveryZone] = useState<DeliveryZoneId>('inside_dhaka');
+  const [nameInput, setName] = useState<string | null>(null);
+  const [phoneInput, setPhone] = useState<string | null>(null);
+  const [emailInput, setEmail] = useState<string | null>(null);
+  const [addressInput, setAddress] = useState<string | null>(null);
+  const [deliveryZoneInput, setDeliveryZone] = useState<DeliveryZoneId | null>(null);
   const [notes, setNotes] = useState('');
+
+  const name = nameInput ?? customer?.name ?? '';
+  const phone = phoneInput ?? customer?.phone ?? '';
+  const email = emailInput ?? customer?.email ?? '';
+  const address = addressInput ?? customer?.defaultAddress ?? '';
+  const deliveryZone: DeliveryZoneId = deliveryZoneInput ?? customer?.defaultDeliveryZone ?? 'inside_dhaka';
 
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState('');
@@ -138,26 +146,37 @@ export default function CheckoutPage() {
     setAppliedPromo('');
   };
 
+  const showValidationError = (msg: string) => {
+    setErrorMessage(msg);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitLock.current || !quoteReady || !quote.canOrder) return;
     setErrorMessage('');
 
     if (name.trim().length < 2) {
-      setErrorMessage('Please enter your full name.');
+      showValidationError('Please enter your full name.');
       return;
     }
     const cleanPhone = normalizePhone(phone);
     if (!/^01[3-9]\d{8}$/.test(cleanPhone)) {
-      setErrorMessage('Please enter a valid 11-digit Bangladeshi mobile number (e.g. 01711223344).');
+      showValidationError('Please enter a valid 11-digit Bangladeshi mobile number (e.g. 01711223344).');
+      return;
+    }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      showValidationError('Please enter a valid email address or leave it blank.');
       return;
     }
     if (!address.trim() || address.trim().length < 8) {
-      setErrorMessage('Please provide your complete delivery address (House, Road, Area, Thana/City).');
+      showValidationError('Please provide your complete delivery address (House, Road, Area, Thana/City).');
       return;
     }
     if (!isHydrated || items.length === 0) {
-      setErrorMessage('Your cart is empty. Please add items before placing an order.');
+      showValidationError('Your cart is empty. Please add items before placing an order.');
       return;
     }
 
@@ -276,7 +295,19 @@ export default function CheckoutPage() {
             Cash on Delivery Checkout
           </h1>
           <p className="text-xs sm:text-sm text-muted mt-1">
-            No account or advance payment needed. Review your total and pay cash when your order arrives.
+            {customer ? (
+              <>
+                Signed in as <strong className="text-ink">{customer.name}</strong> · Your saved details are pre-filled.
+              </>
+            ) : (
+              <>
+                No account or advance payment needed.{' '}
+                <Link href="/login" className="text-brand-ink font-semibold hover:underline">
+                  Sign in
+                </Link>{' '}
+                for faster checkout & order history.
+              </>
+            )}
           </p>
         </div>
 
@@ -416,7 +447,8 @@ export default function CheckoutPage() {
                         id="checkout-email"
                         name="email"
                         autoComplete="email"
-                        type="email"
+                        type="text"
+                        inputMode="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@example.com"
@@ -510,6 +542,12 @@ export default function CheckoutPage() {
                         type="text"
                         value={promoInput}
                         onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (promoInput.trim()) handleApplyPromo();
+                          }
+                        }}
                         placeholder="Promo code (optional)"
                         className="w-full pl-8 pr-3 py-2 bg-subtle border border-line rounded-xl text-xs font-mono uppercase text-ink focus:outline-none focus:border-brand"
                       />

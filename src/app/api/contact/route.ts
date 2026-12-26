@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { connectToDatabase } from '@/lib/db/connect';
 import { ContactMessage } from '@/models/ContactMessage';
 import { checkRateLimit } from '@/lib/security/rateLimit';
+import { notifyNewContactMessage } from '@/lib/notifications';
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your full name').max(100),
@@ -44,6 +45,7 @@ export async function POST(req: NextRequest) {
     }
 
     await ContactMessage.create(parsed.data);
+    await notifyNewContactMessage(parsed.data);
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error('Contact POST error:', error);

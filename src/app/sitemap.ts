@@ -7,7 +7,7 @@ import { CATEGORIES, PRODUCTS } from '@/data/mockProducts';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ishara.com.bd';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.isharashop.com';
   const now = new Date();
 
   // Core static storefront routes

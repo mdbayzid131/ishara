@@ -10,7 +10,10 @@ import { getDeliveryPricing } from '@/lib/store';
 import { resolvePromoDiscount } from '@/lib/promo';
 import { PromoCode } from '@/models/PromoCode';
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
+import { CUSTOMER_COOKIE_NAME, verifyCustomerToken } from '@/lib/auth/customer';
+import { Customer } from '@/models/Customer';
 import { checkRateLimit } from '@/lib/security/rateLimit';
+import { notifyNewOrder } from '@/lib/notifications';
 
 const orderItemSchema = z.object({
   productId: z.string().min(1),
@@ -219,12 +222,17 @@ export async function POST(req: NextRequest) {
       }
 
       const accessToken = crypto.randomBytes(24).toString('hex');
+      const customerCookie = req.cookies.get(CUSTOMER_COOKIE_NAME)?.value;
+      const loggedInCustomer = customerCookie ? verifyCustomerToken(customerCookie) : null;
 
       // Create Order Document
       const [createdOrder] = await Order.create([{
         orderNumber,
         idempotencyKey: idempotencyKey || undefined,
         accessToken,
+        customerId: loggedInCustomer?.id && mongoose.Types.ObjectId.isValid(loggedInCustomer.id)
+          ? new mongoose.Types.ObjectId(loggedInCustomer.id)
+          : undefined,
         customer: {
           name: customer.name,
           phone: customer.phone,
@@ -260,6 +268,32 @@ export async function POST(req: NextRequest) {
         ],
       }], { session });
       return createdOrder;
+      });
+
+      const customerCookie = req.cookies.get(CUSTOMER_COOKIE_NAME)?.value;
+      const loggedInCustomer = customerCookie ? verifyCustomerToken(customerCookie) : null;
+      if (loggedInCustomer?.id && mongoose.Types.ObjectId.isValid(loggedInCustomer.id)) {
+        try {
+          await Customer.findByIdAndUpdate(loggedInCustomer.id, {
+            $set: {
+              defaultAddress: customer.address,
+              defaultDeliveryZone: customer.deliveryZone,
+            },
+          });
+        } catch {
+          // Non-fatal: order is already placed.
+        }
+      }
+
+      await notifyNewOrder({
+        orderNumber: createdOrder.orderNumber,
+        status: createdOrder.status,
+        totalAmount: createdOrder.totalAmount,
+        subtotal: createdOrder.subtotal,
+        deliveryFee: createdOrder.deliveryFee,
+        discount: createdOrder.discount,
+        customer: createdOrder.customer,
+        items: createdOrder.items,
       });
 
       return orderResponse(createdOrder);

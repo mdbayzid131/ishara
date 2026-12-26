@@ -113,69 +113,87 @@ export default function ContactPage() {
 
         <section className="reference-card contact-form-card">
           <span className="intro-label"><Mail size={12} />MESSAGE US</span>
-          <h2>Let’s start a conversation.</h2>
-          <p>Fill out the form below to send a message directly to our team.</p>
-
-          <form onSubmit={handleSubmit} onChange={() => { setPrepared(''); setSentSuccess(false); setSendError(''); }}>
-            <div className="contact-fields">
-              <label>
-                Full name <span>*</span>
-                <input name="name" autoComplete="name" required minLength={2} placeholder="Your full name" />
-              </label>
-              <label>
-                Phone number
-                <input name="phone" autoComplete="tel" type="tel" placeholder="01711223344" />
-              </label>
-              <label>
-                Email address
-                <input name="email" autoComplete="email" type="email" placeholder="you@example.com" />
-              </label>
-              <label>
-                Subject <span>*</span>
-                <select name="subject" required defaultValue="">
-                  <option value="" disabled>Select a topic</option>
-                  <option value="Product enquiry">Product enquiry</option>
-                  <option value="Order & delivery">Order & delivery</option>
-                  <option value="Returns & exchanges">Returns & exchanges</option>
-                  <option value="Something else">Something else</option>
-                </select>
-              </label>
+          {sentSuccess ? (
+            <div className="py-8 space-y-4" role="status">
+              <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <CheckCircle2 size={24} />
+              </div>
+              <h2>Message sent successfully!</h2>
+              <p>
+                Thank you for reaching out. Our team has received your message and will get back to you soon via email, phone, or WhatsApp.
+              </p>
+              <button
+                type="button"
+                className="studio-button"
+                onClick={() => {
+                  setSentSuccess(false);
+                  setSendError('');
+                  setPrepared('');
+                }}
+              >
+                Send another message
+              </button>
             </div>
+          ) : (
+            <>
+              <h2>Let’s start a conversation.</h2>
+              <p>Fill out the form below to send a message directly to our team.</p>
 
-            <label>
-              Your message <span>*</span>
-              <textarea
-                name="message"
-                required
-                minLength={5}
-                rows={6}
-                placeholder="How can we help? Include your order number if you have one."
-              />
-            </label>
+              <form onSubmit={handleSubmit} onChange={() => { setPrepared(''); setSendError(''); }}>
+                <div className="contact-fields">
+                  <label>
+                    Full name <span>*</span>
+                    <input name="name" autoComplete="name" required minLength={2} placeholder="Your full name" />
+                  </label>
+                  <label>
+                    Phone number
+                    <input name="phone" autoComplete="tel" type="tel" placeholder="01711223344" />
+                  </label>
+                  <label>
+                    Email address
+                    <input name="email" autoComplete="email" type="email" placeholder="you@example.com" />
+                  </label>
+                  <label>
+                    Subject <span>*</span>
+                    <select name="subject" required defaultValue="">
+                      <option value="" disabled>Select a topic</option>
+                      <option value="Product enquiry">Product enquiry</option>
+                      <option value="Order & delivery">Order & delivery</option>
+                      <option value="Returns & exchanges">Returns & exchanges</option>
+                      <option value="Something else">Something else</option>
+                    </select>
+                  </label>
+                </div>
 
-            <button className="studio-button" type="submit" disabled={isSending}>
-              <Send size={15} />
-              {isSending ? 'Sending...' : 'Send message'}
-            </button>
+                <label>
+                  Your message <span>*</span>
+                  <textarea
+                    name="message"
+                    required
+                    minLength={5}
+                    rows={6}
+                    placeholder="How can we help? Include your order number if you have one."
+                  />
+                </label>
 
-            {sentSuccess && (
-              <div className="prepared-message flex items-center gap-2 text-emerald-700" role="status">
-                <CheckCircle2 size={16} />
-                <p>Thank you! Your message has been received. Our team will get back to you soon.</p>
-              </div>
-            )}
+                <button className="studio-button" type="submit" disabled={isSending}>
+                  <Send size={15} />
+                  {isSending ? 'Sending...' : 'Send message'}
+                </button>
 
-            {sendError && (
-              <div className="prepared-message space-y-2" role="alert">
-                <p className="flex items-center gap-1.5 text-rose-700"><AlertCircle size={15} />{sendError}</p>
-                {prepared && (
-                  <a href={prepared} className="support-inline-link">
-                    Open email app to send <ArrowUpRight size={15} />
-                  </a>
+                {sendError && (
+                  <div className="prepared-message space-y-2" role="alert">
+                    <p className="flex items-center gap-1.5 text-rose-700"><AlertCircle size={15} />{sendError}</p>
+                    {prepared && (
+                      <a href={prepared} className="support-inline-link">
+                        Open email app to send <ArrowUpRight size={15} />
+                      </a>
+                    )}
+                  </div>
                 )}
-              </div>
-            )}
-          </form>
+              </form>
+            </>
+          )}
         </section>
       </div>
     </div>

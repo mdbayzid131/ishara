@@ -90,7 +90,26 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const buyNow = (product: Product, variant?: ProductVariant, quantity = 1) => {
-    addToCart(product, variant, quantity);
+    const sku = variant?.sku || product.slug || product.id;
+    const price = variant?.price ?? product.basePrice;
+    const maxStock = variant ? variant.stock : product.totalStock;
+    const image = variant?.image || product.images[0] || '/images/ishara-emblem.png';
+    if (maxStock <= 0) return;
+
+    setItems([
+      {
+        productId: product.id,
+        variantId: variant?.id || variant?.sku,
+        productSlug: product.slug,
+        title: product.title,
+        variantName: variant?.name,
+        sku,
+        price,
+        quantity: Math.min(Math.max(1, quantity), maxStock),
+        image,
+        maxStock,
+      },
+    ]);
     setIsCartOpen(false);
     // navigation to /checkout is handled by caller
   };

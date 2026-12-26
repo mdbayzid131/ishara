@@ -18,7 +18,7 @@ interface HomeClientProps {
 const worlds = [
   { name: 'The dress edit', label: 'DRESS FOR YOURSELF', image: '/images/editorial/ivory-dress.webp', href: '/shop?category=dresses', className: 'world-dress' },
   { name: 'Beauty, your way', label: 'THE EVERYDAY RITUAL', image: '/images/editorial/rose-lip.webp', href: '/shop?category=beauty', className: 'world-beauty' },
-  { name: 'After-dark elegance', label: 'A DIFFERENT KIND OF DRAMA', image: '/images/editorial/noir-dress.webp', href: '/products/noir-muse-satin-dress', className: 'world-noir' },
+  { name: 'After-dark elegance', label: 'A DIFFERENT KIND OF DRAMA', image: '/images/editorial/noir-dress.webp', href: '/shop?category=dresses', className: 'world-noir' },
 ];
 
 export default function HomeClient({

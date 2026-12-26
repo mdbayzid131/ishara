@@ -15,7 +15,8 @@ const UTM_STORAGE_KEY = 'ishara_utm_attribution';
  */
 export function extractUtmFromUrl(urlString: string): UtmParams | null {
   try {
-    const url = new URL(urlString, 'https://ishara.com.bd');
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.isharashop.com';
+    const url = new URL(urlString, baseUrl);
     const params = url.searchParams;
     const utmSource = params.get('utm_source');
     const utmMedium = params.get('utm_medium');

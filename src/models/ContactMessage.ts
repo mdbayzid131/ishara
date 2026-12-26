@@ -7,6 +7,9 @@ export interface IContactMessage extends Document {
   subject: string;
   message: string;
   status: 'new' | 'read' | 'resolved';
+  adminReply?: string;
+  repliedAt?: Date;
+  repliedBy?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -24,6 +27,9 @@ const ContactMessageSchema = new Schema<IContactMessage>(
       default: 'new',
       index: true,
     },
+    adminReply: { type: String, trim: true },
+    repliedAt: { type: Date },
+    repliedBy: { type: String, trim: true },
   },
   { timestamps: true }
 );
