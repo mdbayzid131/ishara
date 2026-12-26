@@ -4,11 +4,12 @@ import { ContactMessage } from '@/models/ContactMessage';
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from '@/lib/auth';
 
 export async function GET(req: NextRequest) {
+  const token = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  if (!token || !verifyAdminToken(token)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
-    const token = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
-    if (!token || !verifyAdminToken(token)) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
 
     const db = await connectToDatabase();
     if (!db) {

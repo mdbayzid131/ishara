@@ -5,12 +5,13 @@ import { Customer } from '@/models/Customer';
 import { CUSTOMER_COOKIE_NAME, verifyCustomerToken } from '@/lib/auth/customer';
 
 export async function GET(req: NextRequest) {
+  const token = req.cookies.get(CUSTOMER_COOKIE_NAME)?.value;
+  const payload = token ? verifyCustomerToken(token) : null;
+  if (!payload) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
-    const token = req.cookies.get(CUSTOMER_COOKIE_NAME)?.value;
-    const payload = token ? verifyCustomerToken(token) : null;
-    if (!payload) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
 
     const db = await connectToDatabase();
     if (!db) {
